@@ -28,8 +28,8 @@ effects. Key rules:
 - Visible copy is end-user facing only; no developer notes. Illustrations carry no
   sample-data labels, visible or accessible (owner's decision); their numbers stay obviously
   silly (42 today, 67 of 69 PRs) so they never read as anyone's real activity.
-- Illustrations must match the app's real SwiftUI views; recheck them when the app's views
-  change. Theme presets mirror the app's `ThemePreset.swift`.
+- Pictures of the app are renders of its real SwiftUI views (`tools/capture`), never
+  redrawn by hand; recapture them when the app's views change. Theme presets mirror the app's `ThemePreset.swift`.
 - Product facts (requirements, data sources, token storage) come from the app repository's
   `SPEC.md` and `SCOPE.md`. Do not invent capabilities.
 - The product name is "Slopometer"; "slop-o-meter" appears only as the scroll tube label.
@@ -37,7 +37,7 @@ effects. Key rules:
 ## Source of truth
 
 - `index.html` is **generated**. Edit `tools/generate/template.html` (markup and copy) or
-  `tools/generate/art.mjs` (widget and chart illustrations), then run `npm run generate`.
+  `tools/generate/art.mjs` (markup for the app pictures), then run `npm run generate`.
   `npm run check` fails if `index.html` is stale.
 - `src/main.js` and `src/style.css` hold the page effects; `src/theme.js` and `src/theme.css`
   hold the color presets and picker.

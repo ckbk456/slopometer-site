@@ -19,7 +19,8 @@ npm run check      # the full gate CI runs
 ```
 
 `index.html` is generated. Change `tools/generate/template.html` or
-`tools/generate/art.mjs`, then run `npm run generate`.
+`tools/generate/art.mjs`, then run `npm run generate`. The app pictures in `public/shots/`
+are rendered from the app's source; see [docs/content-and-design.md](docs/content-and-design.md).
 
 ## Docs
 

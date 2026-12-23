@@ -14,7 +14,7 @@ does not cover any of these.
 
 - [ ] Effects in Safari, Chrome and Firefox: cursor blob, liquid title (theme-colored fill
       inside the outline), sparkle tagline, jelly letters, download button lean and splat,
-      widget tilt and tile ripple, theme picker, chart track drag (smooth glide, starts
+      desktop tilt, theme picker, chart track drag (smooth glide, starts
       centered, resumes where it stopped; mouse, touch, trackpad, arrow keys when focused),
       install reveal.
 - [ ] Gauge: 42 at load; taps add 1–3 and stop on 67 and 69; past 69 it shakes, bulges,
@@ -26,7 +26,8 @@ does not cover any of these.
       horizontal scroll at 390 px (the burst number is allowed to overflow on purpose).
 - [ ] Slop Electric is the default on a first visit (no Slop Green preset), every color
       preset recolors the page with readable text, and the choice survives a reload.
-- [ ] Illustrations still match the current app views (widget, charts, quota card, menu bar).
+- [ ] App pictures match the released app side by side (widgets, charts, quota card, menu
+      bar), look sharp on a Retina display, and change with every theme preset.
 - [ ] Reduced motion turns every animation off; touch devices get no cursor effects; the page
       stays readable with JavaScript disabled.
 - [ ] Keyboard: skip link, focus rings, theme picker arrow keys, chart track keys.

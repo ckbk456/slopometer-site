@@ -1,11 +1,11 @@
-// Builds index.html from template.html: fills in the gauge ticks plus the widget tiles and
-// chart panels drawn in art.mjs, then formats the result with Prettier.
+// Builds index.html from template.html: fills in the gauge ticks plus the widget and
+// chart pictures listed in art.mjs, then formats the result with Prettier.
 //   node tools/generate/build.mjs          write index.html
 //   node tools/generate/build.mjs --check  exit 1 if index.html is out of date
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { format } from "prettier";
-import { tiles, panels } from "./art.mjs";
+import { widgets, panels } from "./art.mjs";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const output = here("../../index.html");
@@ -35,7 +35,7 @@ for (let k = 0; k <= 15; k++) {
 }
 
 const html = readFileSync(here("template.html"), "utf8")
-  .replace("%%TILES%%", tiles)
+  .replace("%%WIDGETS%%", widgets)
   .replace("%%PANELS%%", panels)
   .replace("%%TICKS%%", ticks)
   .replaceAll("%%DMG%%", dmg);
