@@ -312,15 +312,15 @@ if (tube && tubeGlass && !calm) {
   window.addEventListener("resize", check);
 }
 
-// 3D tilt and moving shine on the widget. It follows the pointer anywhere on the
-// page: the tilt leans toward wherever the pointer is relative to the widget.
-const widget = document.querySelector(".widget");
-if (widget && fancy) {
+// 3D tilt and moving shine on the desktop of widgets. It follows the pointer anywhere on the
+// page: the tilt leans toward wherever the pointer is relative to the desktop.
+const desktop = document.querySelector(".desktop");
+if (desktop && fancy) {
   let frame = 0;
   window.addEventListener("pointermove", ({ clientX, clientY }) => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const box = widget.getBoundingClientRect();
+      const box = desktop.getBoundingClientRect();
       const clamp = (value) => Math.min(Math.max(value, -1), 1);
       const x = clamp(
         (clientX - (box.left + box.width / 2)) / (window.innerWidth / 2),
@@ -328,33 +328,13 @@ if (widget && fancy) {
       const y = clamp(
         (clientY - (box.top + box.height / 2)) / (window.innerHeight / 2),
       );
-      widget.style.setProperty("--ry", `${x * 18}deg`);
-      widget.style.setProperty("--rx", `${-y * 18}deg`);
-      widget.style.setProperty("--sx", `${50 + x * 50}%`);
-      widget.style.setProperty("--sy", `${50 + y * 50}%`);
+      desktop.style.setProperty("--ry", `${x * 10}deg`);
+      desktop.style.setProperty("--rx", `${-y * 10}deg`);
+      desktop.style.setProperty("--sx", `${50 + x * 50}%`);
+      desktop.style.setProperty("--sy", `${50 + y * 50}%`);
     });
   });
 }
-
-// Ripple: clicking a day sends a wave across the grid, timed by distance.
-const tiles = [...document.querySelectorAll(".tile")];
-tiles.forEach((origin) => {
-  origin.addEventListener("click", () => {
-    if (calm) return;
-    const col = Number(origin.dataset.col);
-    const row = Number(origin.dataset.row);
-    tiles.forEach((tile) => {
-      const distance = Math.hypot(
-        Number(tile.dataset.col) - col,
-        Number(tile.dataset.row) - row,
-      );
-      tile.classList.remove("ripple");
-      void tile.offsetWidth;
-      tile.style.setProperty("--delay", `${distance * 55}ms`);
-      tile.classList.add("ripple");
-    });
-  });
-});
 
 // Image track (after camillemormal.com, via Hyperplexed): pressing anywhere on the
 // section drops an invisible slider under the pointer. Dragging half the window width
@@ -376,11 +356,9 @@ if (track && views) {
       { transform: `translateX(${(percent / 100) * travel}px)` },
       timing,
     );
-    for (const art of track.querySelectorAll(".panel-art svg")) {
-      // From showing the art's right edge (start) to its left edge (end).
-      // Narrower art (the labeled charts) drifts the same way, inside the padding.
-      const spare =
-        Math.abs(art.clientWidth - art.parentElement.clientWidth) / 2;
+    for (const art of track.querySelectorAll(".panel-art img")) {
+      // The pictures drift against the motion, never past half their frame's padding.
+      const spare = (art.parentElement.clientWidth - art.clientWidth) / 4;
       const shift = spare * (-1 - (2 * percent) / 100);
       art.animate({ transform: `translateX(${shift}px)` }, timing);
     }

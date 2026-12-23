@@ -299,6 +299,25 @@ const applyTheme = (root, preset) => {
   root.dataset.slopTheme = preset.id;
 };
 
+/**
+ * Shows the app's pictures in a preset's colors. Each picture is decoded before it is
+ * swapped in, so none blinks, and a slow one never overrides a later pick.
+ */
+const showShots = (root, id) => {
+  const url = (name) => `/shots/${id}/${name}.webp`;
+  for (const picture of document.querySelectorAll("[data-shot]")) {
+    const src = url(picture.dataset.shot);
+    const swap = () => {
+      if (root.dataset.shots === id) picture.src = src;
+    };
+    if (picture.getAttribute("src") === src) continue;
+    const next = new Image();
+    next.src = src;
+    next.decode().then(swap, swap);
+  }
+  root.dataset.shots = id;
+};
+
 const buildPicker = (container, current, onPick) => {
   const label = document.createElement("p");
   label.className = "theme-picker-label";
@@ -395,6 +414,7 @@ if (typeof document !== "undefined") {
   let current = presetById(readStored()) ?? presetById(DEFAULT_PRESET);
   // Apply before enabling the transition so a saved preset does not animate in on load.
   if (current.id !== DEFAULT_PRESET) applyTheme(root, current);
+  showShots(root, current.id);
 
   const pick = (id) => {
     const preset = presetById(id);
@@ -402,6 +422,7 @@ if (typeof document !== "undefined") {
     current = preset;
     root.classList.add("theme-animating");
     applyTheme(root, preset);
+    showShots(root, preset.id);
     store(preset.id);
     document.dispatchEvent(
       new CustomEvent("slopometer:themechange", { detail: { id } }),

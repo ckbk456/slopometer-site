@@ -67,7 +67,7 @@ button:focus-visible,
   outline-offset: 5px;
 }
 /* Display text, numbers and illustrations aren't for selecting; selecting the
-   split jelly letters or tile numbers only paints broken pink blocks. */
+   split jelly letters only paints broken pink blocks. */
 h1,
 h2,
 h3,
@@ -75,7 +75,7 @@ h3,
 .tagline,
 .download,
 .gauge,
-.widget,
+.desktop,
 .panel-art,
 .step-n,
 .theme-picker {
@@ -116,7 +116,6 @@ h3,
 .tagline,
 .marquee span,
 .gauge figcaption strong,
-.widget-head b,
 .step-n {
   font-family: var(--display);
 }
@@ -938,10 +937,10 @@ section {
   }
 }
 
-/* Slop tray: ripple grid inside a 3D-tilting widget. */
+/* Slop tray: the app's widgets on a tilting desktop. */
 .tray {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   align-items: center;
   gap: 40px 64px;
 }
@@ -960,153 +959,83 @@ section {
 }
 .tilt {
   justify-self: center;
-  width: min(360px, 100%);
-  perspective: 900px;
+  width: min(620px, 100%);
+  perspective: 1200px;
+  container-type: inline-size;
 }
-/* The app's large widget (Shared/WidgetContent.swift): today's count and its unit, a
-   weekday row with today's label bold, five calendar weeks of numbered tiles (Sunday
-   first, the current week last, later days empty), and the sync and window footer.
-   The ink frame and shadow are the page's; the spacing inside follows the widget. */
-.widget {
+/* A slice of a Mac desktop in the theme's colors. The frame and hard shadow are the
+   page's; the widgets are renders of the app's views (tools/capture) at the desktop's
+   proportions: 170 and 364 pt wide, 24 pt apart, with 20 pt corners. */
+.desktop {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px;
-  border-radius: 28px;
-  background: var(--paper);
+  display: grid;
+  grid-template-columns: 364fr 170fr;
+  gap: 24px;
+  padding: 28px;
   border: 4px solid var(--ink);
+  border-radius: 28px;
+  background:
+    radial-gradient(
+      circle at 12% 8%,
+      color-mix(in oklab, var(--l1) 65%, #fff),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 95% 90%,
+      color-mix(in oklab, var(--l4) 75%, #fff),
+      transparent 60%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--l2) 60%, #fff),
+      color-mix(in oklab, var(--l3) 75%, #fff)
+    );
   box-shadow: 14px 14px 0 var(--ink);
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transform-style: preserve-3d;
   transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.widget-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  line-height: 1.2;
-  color: var(--muted);
-  transform: translateZ(30px);
+.widget {
+  position: relative;
+  align-self: start;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 14%),
+    0 1px 3px rgb(0 0 0 / 16%),
+    0 10px 24px rgb(0 0 0 / 20%);
 }
-.widget-head b {
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
+.widget img,
+.panel-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
 }
-.widget-days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-  margin-bottom: -5px;
-  font-size: 11px;
-  line-height: 1.2;
-  text-align: center;
-  color: var(--muted);
-  transform: translateZ(40px);
+.widget img {
+  border-radius: inherit;
 }
-.widget-days .is-today {
-  font-weight: 700;
-  color: var(--ink);
-}
-.widget-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11px;
-  line-height: 1.2;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  transform: translateZ(30px);
-}
-.ripple-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-  transform: translateZ(50px);
-  transform-style: preserve-3d;
-}
-/* DayTile: 6pt corners, rounded semibold count, white or black, whichever reads
-   better on the fill (the fallback guesses by level). */
-.tile {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 7px;
-  font-family: var(--display);
-  font-size: 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  background: var(--l0);
-  transition:
-    scale 200ms,
-    translate 200ms;
-  cursor: pointer;
-}
-.tile.l1 {
-  background: var(--l1);
-  color: #000;
-}
-.tile.l2 {
-  background: var(--l2);
-  color: #000;
-}
-.tile.l3 {
-  background: var(--l3);
-  color: #fff;
-}
-.tile.l4 {
-  background: var(--l4);
-  color: #fff;
-}
-@supports (color: oklch(from red l c h)) {
-  .tile.l1 {
-    color: oklch(from var(--l1) clamp(0, (0.565 - l) * 1000, 1) 0 0);
+/* Too narrow for two columns: stack them so they stay readable. The quota is also in the
+   chart track. */
+@container (max-width: 520px) {
+  .desktop {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+    box-shadow: 8px 8px 0 var(--ink);
   }
-  .tile.l2 {
-    color: oklch(from var(--l2) clamp(0, (0.565 - l) * 1000, 1) 0 0);
+  .widget-large {
+    order: -1;
   }
-  .tile.l3 {
-    color: oklch(from var(--l3) clamp(0, (0.565 - l) * 1000, 1) 0 0);
-  }
-  .tile.l4 {
-    color: oklch(from var(--l4) clamp(0, (0.565 - l) * 1000, 1) 0 0);
-  }
-}
-/* Today is still in progress: a thin primary outline inside the tile. */
-.tile.today {
-  box-shadow: inset 0 0 0 1.5px rgb(42 22 54 / 60%);
-}
-.tile.future {
-  background: transparent;
-}
-.tile:hover {
-  scale: 1.18;
-  translate: 0 -4px;
-}
-.tile.ripple {
-  animation: ripple 700ms cubic-bezier(0.3, 1.5, 0.5, 1) var(--delay) both;
-}
-@keyframes ripple {
-  35% {
-    scale: 0.55;
-    background: var(--gum);
-    color: var(--ink);
-    border-radius: 50%;
+  .widget-small {
+    display: none;
   }
 }
 .shine {
   position: absolute;
   inset: 0;
-  border-radius: 30px;
+  border-radius: 24px;
   background: radial-gradient(
     circle at var(--sx, 50%) var(--sy, 0%),
-    rgb(255 255 255 / 55%),
+    rgb(255 255 255 / 22%),
     transparent 55%
   );
   mix-blend-mode: soft-light;
@@ -1142,27 +1071,24 @@ section {
   will-change: transform;
 }
 .panel {
-  flex: 0 0 min(380px, 78vw);
+  flex: 0 0 min(440px, 84vw);
 }
 .panel-art {
   aspect-ratio: 16 / 10;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 24px;
   border: 4px solid var(--ink);
   border-radius: 28px;
   background: var(--paper);
   overflow: hidden;
 }
-/* Wider than the frame so it can pan. Charts without text pan farther; the quota and
-   menu bar art keep their labels inside the always-visible middle. */
-.panel-art svg {
-  width: 108%;
-  max-width: none;
+.panel-art img {
   will-change: transform;
 }
-.panel:nth-child(-n + 3) .panel-art svg {
-  width: 135%;
+/* The menu bar runs edge to edge, like the top of a screen. */
+.panel-art.panel-menu {
+  padding: 0;
 }
 .panel:nth-child(odd) .panel-art {
   rotate: -1.5deg;
@@ -1179,184 +1105,6 @@ section {
   font-size: 17px;
   color: var(--muted);
 }
-/* Panel SVG text, sized like the app's quota card and menu bar panel. Counts use the
-   rounded display face, as the app uses SF Rounded. */
-.panel-art text {
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-  fill: var(--muted);
-}
-.panel-art .q-num,
-.panel-art .q-den,
-.panel-art .m-big,
-.panel-art .m-tile {
-  font-family: var(--display);
-}
-.panel-art .q-num {
-  font-size: 36px;
-  font-weight: 600;
-  fill: var(--ink);
-}
-.panel-art .q-den {
-  font-size: 18px;
-  font-weight: 500;
-}
-.panel-art .q-title {
-  font-size: 11.5px;
-  font-weight: 650;
-  fill: var(--ink);
-}
-.panel-art .q-sub,
-.panel-art .q-status {
-  font-size: 9.5px;
-}
-.panel-art .q-status,
-.panel-art .m-clock {
-  text-anchor: end;
-}
-.panel-art .q-link {
-  font-size: 10px;
-  font-weight: 500;
-  fill: var(--slop);
-}
-.panel-art .m-bar {
-  font-size: 11.5px;
-  font-weight: 600;
-  fill: var(--ink);
-}
-.panel-art .m-clock {
-  font-weight: 500;
-}
-.panel-art .m-cap {
-  font-size: 8.5px;
-  font-weight: 650;
-  letter-spacing: 0.8px;
-}
-.panel-art .m-plain {
-  font-weight: 400;
-  letter-spacing: 0;
-}
-.panel-art .m-big {
-  font-size: 32px;
-  font-weight: 600;
-  fill: var(--ink);
-}
-.panel-art .m-sub {
-  font-size: 10.5px;
-}
-.panel-art .m-tile,
-.panel-art .m-day {
-  text-anchor: middle;
-}
-.panel-art .m-tile {
-  font-size: 11px;
-  font-weight: 600;
-}
-.panel-art .m-day {
-  font-size: 8px;
-}
-/* Tile counts: primary on empty days, else white or black, whichever reads better. */
-.panel-art .n0 {
-  fill: var(--ink);
-}
-.panel-art .n1,
-.panel-art .n2 {
-  fill: #000;
-}
-.panel-art .n3,
-.panel-art .n4 {
-  fill: #fff;
-}
-@supports (color: oklch(from red l c h)) {
-  .panel-art .n1 {
-    fill: oklch(from var(--l1) clamp(0, (0.565 - l) * 1000, 1) 0 0);
-  }
-  .panel-art .n2 {
-    fill: oklch(from var(--l2) clamp(0, (0.565 - l) * 1000, 1) 0 0);
-  }
-  .panel-art .n3 {
-    fill: oklch(from var(--l3) clamp(0, (0.565 - l) * 1000, 1) 0 0);
-  }
-  .panel-art .n4 {
-    fill: oklch(from var(--l4) clamp(0, (0.565 - l) * 1000, 1) 0 0);
-  }
-}
-/* Panel SVG fills/strokes: follow the color contract so presets recolor the art. */
-.panel-art .f0 {
-  fill: var(--l0);
-}
-.panel-art .f1 {
-  fill: var(--l1);
-}
-.panel-art .f2 {
-  fill: var(--l2);
-}
-.panel-art .f3 {
-  fill: var(--l3);
-}
-.panel-art .f4 {
-  fill: var(--l4);
-}
-.panel-art .f-accent {
-  fill: var(--slop);
-}
-.panel-art .f-goo {
-  fill: var(--goo);
-}
-.panel-art .f-ink {
-  fill: var(--ink);
-}
-.panel-art .f-paper {
-  fill: var(--paper);
-}
-.panel-art .s-goo {
-  stroke: var(--goo);
-}
-.panel-art .s-ink {
-  stroke: var(--ink);
-}
-/* App surfaces inside the frames: the quota's card, the menu bar and its panel, the
-   meter track, chart gridlines, today's outline and faded column. The moving average
-   uses the app's trend color, which every preset shares. */
-.panel-art .f-card {
-  fill: color-mix(in oklab, #fff 70%, var(--paper));
-  stroke: rgb(42 22 54 / 12%);
-}
-.panel-art .f-window {
-  fill: color-mix(in oklab, var(--ink) 4%, #fff);
-  stroke: rgb(42 22 54 / 16%);
-}
-.panel-art .f-bar {
-  fill: color-mix(in oklab, var(--ink) 8%, var(--paper));
-}
-.panel-art .f-hl {
-  fill: rgb(42 22 54 / 13%);
-}
-.panel-art .f-track {
-  fill: rgb(91 74 102 / 18%);
-}
-.panel-art .s-grid {
-  stroke: rgb(91 74 102 / 22%);
-  stroke-width: 1;
-}
-.panel-art .s-muted {
-  stroke: var(--muted);
-  stroke-width: 1.2;
-}
-.panel-art .s-accent {
-  stroke: var(--slop);
-}
-.panel-art .s-trend {
-  stroke: #8a5c00;
-}
-.panel-art .s-today {
-  stroke: rgb(42 22 54 / 60%);
-  stroke-width: 1;
-}
-.panel-art .o-today {
-  opacity: 0.4;
-}
-
 /* Get it: install steps and the menu board side by side. */
 .get {
   display: grid;

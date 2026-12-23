@@ -28,7 +28,7 @@ not presented as an Infinitex commercial product or service. Decided by the owne
 ## Structure
 
 Hero (liquid title, tagline, download button, gauge) → gooey drips into a two-row marquee →
-"The slop tray" (widget illustration and theme picker) → "Slop, plated five ways" chart
+"The slop tray" (the three widget sizes on a desktop, and the theme picker) → "Slop, plated five ways" chart
 track → install steps beside "Today's menu" (username-only vs read-only token) → "Not a
 slop detector." fine print → footer. Content is centered at `--wrap` (1240 px) with
 full-bleed section backgrounds.
@@ -54,11 +54,13 @@ effects need a fine pointer.
   wilder toward the tail), and later digits keep a one-time random scatter. Updates run on
   `requestAnimationFrame` at about 7 fps to stay cheap. Not a real count.
 - Two flat marquee rows (no tilt, seamless loop).
-- Widget illustration that tilts toward the pointer anywhere on the page; clicking a day
-  sends a ripple across the grid.
+- Desktop of widgets that tilts toward the pointer anywhere on the page. The widgets
+  themselves have no hover or click effects, like the real ones (owner's decision,
+  23 December 2026).
+- Picking a theme swaps every app picture for that preset's render once it has decoded.
 - Chart track after camillemormal.com (via Hyperplexed): starts centered; pressing anywhere
   in the section and dragging half the window width moves it end to end; drags resume where
-  the last stopped; charts pan inside their frames; each update is a 1.2 s `animate()`.
+  the last stopped; pictures drift slightly inside their frames; each update is a 1.2 s `animate()`.
   Trackpad sideways swipes and arrow/Home/End keys on the focused track also move it.
 - "slop-o-meter" scroll tube (1100 px and wider) that fills with scroll and, at the bottom
   of the page, blows its cap and sprays slop into a growing puddle.
@@ -82,17 +84,26 @@ effects need a fine pointer.
   be false.
 - Display text, numbers and illustrations are `user-select: none`.
 
-## Illustrations
+## Pictures of the app
 
-`tools/generate/art.mjs` draws the widget tiles and the five chart panels from one shared
-96-day sample history ending today (a Thursday with 42), matching the app's views:
+The tray's widgets and the five chart panels are renders of the app's own SwiftUI views, never
+redrawings (owner's decision, 23 December 2026). `tools/capture/capture.sh` exports the app's
+source at a release tag, compiles its view files with a small harness on a Mac, and writes one
+set of 2x PNGs per theme preset; `tools/capture/webp.py` turns them into
+`public/shots/<preset>/*.webp`. Current set: app 1.0.6, light appearance.
 
-| Illustration                        | App source                                                     |
-| ----------------------------------- | -------------------------------------------------------------- |
-| Tray widget (large, grid style)     | `Shared/WidgetContent.swift`                                   |
-| Grid, columns, line + 7-day average | `Shared/SlopChart.swift`, `MovingAverage.swift`                |
-| Daily slop quota card               | `App/MainView.swift`, `Shared/QuotaMeter.swift`                |
-| Menu bar panel                      | `App/MenuPanel.swift`, `MenuBarLabel` in `SlopometerApp.swift` |
+| Picture                             | App view                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------- |
+| `widget-small`, `-medium`, `-large` | `WidgetContent`, at the widget's own size, margins and light background |
+| `grid`, `columns`, `line`           | `SlopChart`, as in the app window, with its axes and legend             |
+| `quota`                             | `QuotaCard` in `App/MainView.swift`                                     |
+| `menu`                              | `MenuPanel` and `MenuBarLabel`; the bar and wallpaper are set dressing  |
 
-Charts omit axis labels and legends because the track's panning would clip them. macOS
-glass and translucency are drawn as flat fills. Recheck these when the app's views change.
+- All pictures share one sample history (`tools/capture/Sources/Capture/Sample.swift`) ending on
+  a Thursday with 42. Sample data goes in through stubs, so capturing never reads the installed
+  app's settings, Keychain or cache.
+- Liquid Glass can't be drawn offscreen, so the quota card and menu panel show the app's
+  macOS 14 and 15 look.
+- The page adds only what macOS adds around a widget: rounded corners, a soft shadow and a
+  wallpaper, here in the theme's colors. The ink frame is the page's.
+- Recapture when a release changes these views or the presets (see [commands](commands.md)).
