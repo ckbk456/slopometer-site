@@ -16,6 +16,7 @@ Direct Upload). CI only validates.
 | 2026-12-23 | `bac7e232-5af6-4cd8-bdba-3261cccca3c7` (`https://bac7e232.slopometer-site.pages.dev`) | `4b52eb5`   | 1.0.6       |
 | 2026-12-29 | `8eed578b-c19c-4806-a2b0-899c6ac16117` (`https://8eed578b.slopometer-site.pages.dev`) | `99bc926`   | 1.1.0       |
 | 2026-12-29 | `585b72a5-fd18-4181-bd44-03d0022b98bb` (`https://585b72a5.slopometer-site.pages.dev`) | `f63dfdc`   | 1.1.1       |
+| 2026-12-29 | `7021dbbc-95b9-4b63-b695-db5d78cc0235` (`https://7021dbbc.slopometer-site.pages.dev`) | `b3f8a11`   | 1.1.2       |
 
 Verified after the first deployment: HTTPS on both URLs, page and assets load, unknown
 paths return 404, the `public/_headers` CSP and security headers are served, and the
@@ -41,6 +42,10 @@ browser console was not checked.
 The 1.1.1 deployment, from `codex/download-1-1-1`, was verified the same way against
 `Slopometer-1.1.1.dmg`, and every published file matched the local build on both URLs. The
 browser console was not checked.
+The 1.1.2 deployment, from `codex/download-1-1-2`, was verified the same way against
+`Slopometer-1.1.2.dmg`, and every published file matched the local build on both URLs. The
+custom domain served the previous page for under a minute first, and Cloudflare adds its Web
+Analytics script to some responses there. The browser console was not checked.
 
 ## Release gate
 
