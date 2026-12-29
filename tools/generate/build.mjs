@@ -39,6 +39,15 @@ const html = readFileSync(here("template.html"), "utf8")
   .replace("%%PANELS%%", panels)
   .replace("%%TICKS%%", ticks)
   .replaceAll("%%DMG%%", dmg);
+
+// The typefaces hold only these characters (tools/fonts/subset.py).
+const missing = html.match(/[^\x20-\x7e\n\u00a0©·×–—‘’“”…]/gu);
+if (missing) {
+  console.error(
+    `Not in the page's fonts: ${[...new Set(missing)].join(" ")}. Add them to tools/fonts/subset.py, src/fonts.css and this check.`,
+  );
+  process.exit(1);
+}
 const formatted = await format(html, { parser: "html" });
 
 if (process.argv.includes("--check")) {

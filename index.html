@@ -20,6 +20,20 @@
       content="Your daily slop, quantified. GitHub activity in your Mac menu bar and on your desktop."
     />
     <meta property="og:url" content="https://slopometer.infinitex.vn/" />
+    <link
+      rel="preload"
+      href="/src/fonts/instrument-serif.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/src/fonts/inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body class="slop">
@@ -71,7 +85,11 @@
     <main id="main">
       <section class="hero" aria-labelledby="title">
         <div class="hero-copy">
-          <h1 id="title" class="liquid" data-text="Slopometer">Slopometer</h1>
+          <h1 id="title" class="liquid">
+            Slopometer<span class="slop-fill" data-ambient aria-hidden="true"
+              ><span data-text="Slopometer"></span
+            ></span>
+          </h1>
           <p class="tagline">Your daily slop, <em>quantified.</em></p>
           <p class="lede">
             A tiny Mac app that measures one GitHub account’s activity and
@@ -154,7 +172,7 @@
         </figure>
       </section>
 
-      <div class="marquee" aria-hidden="true">
+      <div class="marquee" data-ambient aria-hidden="true">
         <div class="marquee-row">
           <p>
             <span>contributions</span><span>commits</span><span>PRs</span
@@ -201,6 +219,8 @@
                 height="344"
                 alt="Large widget: 42 of 69 contributions today and a five-week calendar"
                 draggable="false"
+                loading="lazy"
+                decoding="async"
               />
             </div>
             <div class="widget widget-medium glass">
@@ -211,6 +231,8 @@
                 height="164"
                 alt="Medium widget: 42 of 69 contributions today and the last 7 days as numbered tiles"
                 draggable="false"
+                loading="lazy"
+                decoding="async"
               />
             </div>
             <div class="widget widget-small glass">
@@ -221,6 +243,8 @@
                 height="164"
                 alt="Small widget: 42 of 69 contributions today"
                 draggable="false"
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>
@@ -243,6 +267,7 @@
                   alt="Contribution grid"
                   draggable="false"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -262,6 +287,7 @@
                   alt="Daily columns"
                   draggable="false"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -281,6 +307,7 @@
                   alt="Line chart with moving average"
                   draggable="false"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -300,6 +327,7 @@
                   alt="Daily target, 42 of 69 contributions"
                   draggable="false"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -318,6 +346,7 @@
                 alt="Menu bar with today's count, 42 of 69"
                 draggable="false"
                 loading="lazy"
+                decoding="async"
               />
               <div class="menu glass">
                 <img
@@ -328,6 +357,7 @@
                   alt="Menu with today's count, the target and the last 7 days"
                   draggable="false"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>

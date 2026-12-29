@@ -1,6 +1,8 @@
 import "./style.css";
 import "./theme.js";
+import { isAmbient, joinAmbient, lean, leaveAmbient } from "./ambient.js";
 import { cloth } from "./wallpaper.js";
+import { sharePane } from "./panes.js";
 import { sweep, toss } from "./tiles.js";
 
 // Pointer effects only run with a fine pointer and without a reduced-motion preference.
@@ -9,22 +11,44 @@ const finePointer = window.matchMedia("(pointer: fine)").matches;
 const fancy = !calm && finePointer;
 const random = (min, max) => Math.random() * (max - min) + min;
 
+/**
+ * Calls `follow(box, x, y)` once a frame while the pointer moves and `element` can be seen, and
+ * when it comes into view.
+ */
+const followPointer = (element, follow) => {
+  let frame = 0;
+  let seen = false;
+  let at = null;
+  const update = () => {
+    frame = 0;
+    if (!seen || !at) return;
+    follow(element.getBoundingClientRect(), ...at);
+    lean(element);
+  };
+  const ask = () => {
+    if (seen) frame ||= requestAnimationFrame(update);
+  };
+  new IntersectionObserver(([{ isIntersecting }]) => {
+    seen = isIntersecting;
+    ask();
+  }).observe(element);
+  window.addEventListener("pointermove", ({ clientX, clientY }) => {
+    at = [clientX, clientY];
+    ask();
+  });
+};
+
 // Magnetic download button: it leans toward the pointer from anywhere on the page,
 // pulling harder the closer the pointer gets. A click throws calendar tiles.
 const download = document.querySelector(".download");
 if (download && fancy) {
-  let frame = 0;
-  window.addEventListener("pointermove", ({ clientX, clientY }) => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const box = download.getBoundingClientRect();
-      const dx = clientX - (box.left + box.width / 2);
-      const dy = clientY - (box.top + box.height / 2);
-      const pull = 0.16 / (1 + Math.hypot(dx, dy) / 260);
-      const clamp = (value, limit) => Math.min(Math.max(value, -limit), limit);
-      download.style.setProperty("--mx", `${clamp(dx * pull, 16)}px`);
-      download.style.setProperty("--my", `${clamp(dy * pull, 10)}px`);
-    });
+  followPointer(download, (box, x, y) => {
+    const dx = x - (box.left + box.width / 2);
+    const dy = y - (box.top + box.height / 2);
+    const pull = 0.16 / (1 + Math.hypot(dx, dy) / 260);
+    const clamp = (value, limit) => Math.min(Math.max(value, -limit), limit);
+    download.style.setProperty("--mx", `${clamp(dx * pull, 16)}px`);
+    download.style.setProperty("--my", `${clamp(dy * pull, 10)}px`);
   });
 }
 download?.addEventListener("click", ({ clientX, clientY }) => {
@@ -78,8 +102,11 @@ if (glass && caption && countText && countLabel) {
     // The glass bulges and ripples under pressure; the filter only applies while
     // revving, so the resting gauge stays crisp.
     warpMap?.setAttribute("scale", String(Math.round(heat * 38)));
-    glass.classList.toggle("overrev", value > max);
-    if (value > max) warpSvg?.unpauseAnimations();
+    if (value > max && !glass.classList.contains("overrev")) {
+      glass.classList.add("overrev");
+      joinAmbient(glass, true);
+      warpSvg?.unpauseAnimations();
+    }
     countText.textContent = value;
     countLabel.textContent = label(value);
   };
@@ -110,11 +137,13 @@ if (glass && caption && countText && countLabel) {
   };
   const burst = () => {
     glass.disabled = true;
+    leaveAmbient(glass);
     glass.classList.remove("overrev");
     glass.classList.add("burst");
     warpMap?.setAttribute("scale", "0");
     warpSvg?.pauseAnimations();
     caption.classList.add("runaway");
+    joinAmbient(caption, true);
     caption.removeAttribute("aria-live");
     caption.setAttribute("aria-label", "Way too many contributions");
     const box = glass.getBoundingClientRect();
@@ -129,7 +158,7 @@ if (glass && caption && countText && countLabel) {
     countLabel.textContent = "contributions today";
     // Not a real count: each digit is its own span, scattered off the number's
     // line and rerolled. The leading digits stay big and tame; craziness ramps up
-    // toward the tail. Kept cheap: ~7 fps on requestAnimationFrame, a fixed digit
+    // toward the tail. Kept cheap: ~7 fps on a timer, a fixed digit
     // budget instead of measuring layout, one transform write per touched digit,
     // and only some digits touched per frame.
     countText.textContent = "";
@@ -159,12 +188,10 @@ if (glass && caption && countText && countLabel) {
       const s = 1.15 - wild * 0.3 + random(-0.35, 0.35) * wild;
       digit.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${s.toFixed(2)})`;
     };
-    let last = 0;
     let head = 42;
-    const tick = (now) => {
-      requestAnimationFrame(tick);
-      if (now - last < 150) return;
-      last = now;
+    const tick = () => {
+      setTimeout(requestAnimationFrame, 140, tick);
+      if (!isAmbient(caption)) return;
       // The leading pair counts up steadily: 42, 43, ... 99, then 10 again as the
       // number grows another digit.
       head = head >= 99 ? 10 : head + 1;
@@ -234,6 +261,14 @@ if (glass && caption && countText && countLabel) {
 const tube = document.querySelector(".slop-tube");
 const tubeGlass = document.querySelector(".tube-glass");
 if (tube && tubeGlass && !calm) {
+  const parts = tube.querySelectorAll(".glass");
+  const free = sharePane(tube, ".glass");
+  const rattle = (on) => {
+    tube.classList.toggle("bursting", on);
+    for (const part of parts) free(part, on);
+    if (on) joinAmbient(tube);
+    else leaveAmbient(tube);
+  };
   let spewing = null;
   let spewed = 0;
   const gush = () => {
@@ -258,13 +293,13 @@ if (tube && tubeGlass && !calm) {
       document.documentElement.scrollHeight - 40;
     const visible = getComputedStyle(tube).display !== "none";
     if (atBottom && visible && !spewing) {
-      tube.classList.add("bursting");
+      rattle(true);
       spewed = 0;
       spewing = setInterval(gush, 45);
     } else if ((!atBottom || !visible) && spewing) {
       clearInterval(spewing);
       spewing = null;
-      tube.classList.remove("bursting");
+      rattle(false);
       sweep();
     }
   };
@@ -276,21 +311,16 @@ if (tube && tubeGlass && !calm) {
 // wherever the pointer is relative to them.
 const desktop = document.querySelector(".desktop");
 if (desktop && fancy) {
-  let frame = 0;
-  window.addEventListener("pointermove", ({ clientX, clientY }) => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const box = desktop.getBoundingClientRect();
-      const clamp = (value) => Math.min(Math.max(value, -1), 1);
-      const x = clamp(
-        (clientX - (box.left + box.width / 2)) / (window.innerWidth / 2),
-      );
-      const y = clamp(
-        (clientY - (box.top + box.height / 2)) / (window.innerHeight / 2),
-      );
-      desktop.style.setProperty("--ry", `${x * 9}deg`);
-      desktop.style.setProperty("--rx", `${-y * 9}deg`);
-    });
+  followPointer(desktop, (box, pointerX, pointerY) => {
+    const clamp = (value) => Math.min(Math.max(value, -1), 1);
+    const x = clamp(
+      (pointerX - (box.left + box.width / 2)) / (window.innerWidth / 2),
+    );
+    const y = clamp(
+      (pointerY - (box.top + box.height / 2)) / (window.innerHeight / 2),
+    );
+    desktop.style.setProperty("--ry", `${x * 9}deg`);
+    desktop.style.setProperty("--rx", `${-y * 9}deg`);
   });
 }
 
@@ -362,8 +392,10 @@ if (track && views) {
     percent = lastPercent = clamp(percent + step);
     render();
   });
-  window.addEventListener("resize", () => render(0));
-  render(0);
+  // Reports once at the start, when the styles are there. (Safari may run scripts before that.)
+  const observer = new ResizeObserver(() => render(0));
+  observer.observe(views);
+  observer.observe(track);
 }
 
 // Jelly letters: each letter boings when the pointer passes over it. Words stay
@@ -399,4 +431,67 @@ for (const jelly of document.querySelectorAll("[data-jelly]")) {
   );
   jelly.classList.add("jelly");
   jelly.replaceChildren(shell);
+}
+
+// Panes that stand still next to each other share their glass (panes.js).
+if (desktop) sharePane(desktop, ".widget");
+if (track) {
+  sharePane(track, ".chart");
+  sharePane(track, ".panel-label", "--labels");
+}
+const swatches = document.querySelector(".theme-picker-group");
+if (swatches) {
+  // One grows under the pointer.
+  const free = sharePane(swatches, ".theme-swatch");
+  for (const swatch of swatches.children) {
+    let timer = 0;
+    swatch.addEventListener("pointerenter", () => {
+      clearTimeout(timer);
+      free(swatch, true);
+    });
+    swatch.addEventListener("pointerleave", () => {
+      timer = setTimeout(free, 250, swatch, false);
+    });
+  }
+}
+const steps = document.querySelector(".install ol");
+const fill = document.querySelector(".tube-fill");
+if (steps && fill && !calm) {
+  // The steps pour in and the tube fills with the scroll. While such an animation exists, Chrome
+  // gets ready for a new frame on every refresh of the screen, even if nobody scrolls. So once
+  // the page has come to rest, what they had reached is written down and they are taken off.
+  const root = document.documentElement;
+  const free = sharePane(steps, "li");
+  let seen = false;
+  let timer = 0;
+  const settle = () => {
+    if (!seen) return;
+    for (const step of steps.children)
+      free(
+        step,
+        step.getAnimations().some(({ playState }) => playState !== "finished"),
+      );
+  };
+  const rest = () => {
+    settle();
+    const length = root.scrollHeight - window.innerHeight;
+    fill.style.setProperty(
+      "--filled",
+      length > 0 ? window.scrollY / length : 1,
+    );
+    root.classList.add("at-rest");
+  };
+  const move = () => {
+    root.classList.remove("at-rest");
+    clearTimeout(timer);
+    timer = setTimeout(rest, 200);
+    settle();
+  };
+  new IntersectionObserver(([{ isIntersecting }]) => {
+    seen = isIntersecting;
+    steps.classList.toggle("seen", seen);
+    move();
+  }).observe(steps);
+  window.addEventListener("scroll", move, { passive: true });
+  window.addEventListener("resize", move);
 }

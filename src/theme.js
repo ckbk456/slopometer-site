@@ -245,8 +245,9 @@ const applyTheme = (root, preset) => {
 };
 
 /**
- * Shows the app's pictures in a preset's colors. Each picture is decoded before it is
- * swapped in, so none blinks, and a slow one never overrides a later pick.
+ * Shows the app's pictures in a preset's colors. At first they are simply pointed at the right
+ * files, so the browser still loads them only when they come near. After a pick each picture is
+ * decoded before it is swapped in, so none blinks, and a slow one never overrides a later pick.
  */
 const showShots = (root, id) => {
   const url = (name) => `/shots/${id}/${name}.webp`;
@@ -256,6 +257,10 @@ const showShots = (root, id) => {
       if (root.dataset.shots === id) picture.src = src;
     };
     if (picture.getAttribute("src") === src) continue;
+    if (!root.dataset.shots) {
+      picture.src = src;
+      continue;
+    }
     const next = new Image();
     next.src = src;
     next.decode().then(swap, swap);

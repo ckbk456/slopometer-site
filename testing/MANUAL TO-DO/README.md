@@ -21,6 +21,10 @@ does not cover any of these.
       letters, download button lean and tiles, marquee waves, widget tilt, theme picker (ring
       and check), chart track drag (smooth glide, starts centered, resumes where it stopped;
       mouse, touch, trackpad, arrow keys when focused), install reveal.
+- [ ] Panes that share their glass, in Safari, Chrome and Firefox: every widget, theme, chart,
+      label and install step is dark up to its rounded edge while tilting, hovering, dragging
+      and pouring in, with nothing dark between them. Motion at rest (title, marquee, cloth)
+      still looks smooth, also on a 120 Hz screen.
 - [ ] Gauge: 42 at load; taps add 1–3 and stop on 67 and 69; 69 fires two poppers and fills
       the title; past 69 it shakes, bulges, warps, spits tiles and the wallpaper rushes; it
       bursts at 420; the runaway number keeps going without freezing the page. Check the warp
