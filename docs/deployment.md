@@ -17,6 +17,7 @@ Direct Upload). CI only validates.
 | 2026-12-29 | `8eed578b-c19c-4806-a2b0-899c6ac16117` (`https://8eed578b.slopometer-site.pages.dev`) | `99bc926`   | 1.1.0       |
 | 2026-12-29 | `585b72a5-fd18-4181-bd44-03d0022b98bb` (`https://585b72a5.slopometer-site.pages.dev`) | `f63dfdc`   | 1.1.1       |
 | 2026-12-29 | `7021dbbc-95b9-4b63-b695-db5d78cc0235` (`https://7021dbbc.slopometer-site.pages.dev`) | `b3f8a11`   | 1.1.2       |
+| 2026-12-29 | `d7b752c1-e227-45e2-a62c-8489cefa99d3` (`https://d7b752c1.slopometer-site.pages.dev`) | `c071623`   | 1.1.2       |
 
 Verified after the first deployment: HTTPS on both URLs, page and assets load, unknown
 paths return 404, the `public/_headers` CSP and security headers are served, and the
@@ -46,6 +47,11 @@ The 1.1.2 deployment, from `codex/download-1-1-2`, was verified the same way aga
 `Slopometer-1.1.2.dmg`, and every published file matched the local build on both URLs. The
 custom domain served the previous page for under a minute first, and Cloudflare adds its Web
 Analytics script to some responses there. The browser console was not checked.
+The film look deployment, from `codex/film-look`, was verified the same way against
+`Slopometer-1.1.2.dmg`, and every published file matched the local build on both URLs, after
+about a minute on the custom domain. The live page was opened in headless Chrome on a Mac at
+desktop and phone sizes and with reduced motion: wallpaper, fonts, pictures, gauge and themes
+worked. The only console error is Cloudflare's Web Analytics script, which the CSP blocks.
 
 ## Release gate
 
