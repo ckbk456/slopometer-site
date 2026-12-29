@@ -42,7 +42,7 @@ enum Sample {
     }
 
     static let quota = DashboardSnapshot.Quota(
-        headline: "Daily slop quota: 42 / 69 \(Metric.contributions.unit)", count: 42, target: 69,
+        headline: "Daily slop target: 42 / 69 \(Metric.contributions.unit)", count: 42, target: 69,
         unit: Metric.contributions.unit,
         scopeLabel: "\(CalendarSource.profilePage.label), account-wide", isReached: false,
         coverageComplete: true, evidence: [])

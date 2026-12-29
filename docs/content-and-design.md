@@ -77,7 +77,7 @@ effects need a fine pointer.
   Illustrations are named for what they show.
 - Contributions come first; PRs are named only as part of what GitHub counts or as the
   optional token extra. Never call the count "commits": it also covers PRs, issues, reviews
-  and more (owner's decision, 29 December 2026).
+  and more. Say "target", never "quota" (owner's decisions, 29 December 2026).
 - Sample numbers are deliberately silly (42 contributions today, of a goal of 69).
 - Facts come from the app's SPEC: macOS 14 or later; free and MIT-licensed; username-only
   reads the public profile calendar, which is not an official API and can break, and has a

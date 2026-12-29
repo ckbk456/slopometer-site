@@ -23,11 +23,11 @@ export const panels = [
     "Line chart with moving average",
   ],
   [
-    "Daily slop quota",
-    "Set a daily contribution goal.",
+    "Daily slop target",
+    "Set a daily contribution target.",
     "quota",
     [460, 132],
-    "Daily quota, 42 of 69 contributions",
+    "Daily target, 42 of 69 contributions",
   ],
   [
     "Menu bar",
