@@ -40,7 +40,8 @@ effects. Key rules:
   `tools/generate/art.mjs` (markup for the app pictures), then run `npm run generate`.
   `npm run check` fails if `index.html` is stale.
 - `src/main.js` and `src/style.css` hold the page effects, `src/wallpaper.js` the cloth behind
-  the page and `src/tiles.js` the confetti; `src/theme.js` and `src/theme.css` hold the color
+  the page and `src/tiles.js` the confetti; `src/ambient.js` and `src/panes.js` keep them light
+  (read "Keeping it light" in the design doc before adding motion or glass); `src/theme.js` and `src/theme.css` hold the color
   presets and picker.
 - Strict CSP in `public/_headers`: no inline scripts, no inline `style` attributes, no
   third-party origins. Setting CSS custom properties through CSSOM is fine.

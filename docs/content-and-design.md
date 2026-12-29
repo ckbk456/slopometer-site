@@ -18,8 +18,9 @@ quirks are the page's own.
 
 - Display face: Instrument Serif (`--display`) for the title, headings and marquee; its italic
   is kept for two punchlines, "quantified." and "detector.". Everything small is Inter
-  Variable; numbers ask for the system's rounded face first, as the app does. Both are bundled
-  from Fontsource at exact pinned versions (SIL OFL).
+  Variable; numbers ask for the system's rounded face first, as the app does. Both come from
+  Fontsource at exact pinned versions (SIL OFL), cut down to basic Latin and weights 400 to 700
+  by `tools/fonts/subset.py`. `npm run generate` refuses copy with other characters.
 - Default palette: the app's default preset, Slop Electric, in its **dark** appearance (levels
   `#312E81`, `#4338CA`, `#3B82F6`, `#7DD3FC`). The page has no light appearance: the film has
   none either.
@@ -48,14 +49,13 @@ effects need a fine pointer.
 
 - Wallpaper (`src/wallpaper.js`): the film's cloth, drawn live with WebGL 2. It drifts slowly,
   slides at a third of the scroll, wobbles after the pointer like jelly, and takes a new theme
-  sheet by sheet. It draws at most two million pixels, thirty times a second when nothing
-  happens, and fewer pixels when the graphics card is slow. White text lies on it, so its
+  sheet by sheet. It draws at most two million pixels, and fewer when the graphics card is slow. White text lies on it, so its
   brightness is capped (`CAP`), and soft shade lies under the copy. Reduced motion gets a still
   picture; without WebGL 2 a CSS gradient shows.
 - Tiles (`src/tiles.js`): the film's confetti of calendar tiles, on one canvas that only runs
   while something is in the air. The download button, the gauge and the slop-o-meter throw them.
-- Liquid title: a `::before` copy of the text, cut by a two-layer mask (a sloshing wave strip
-  over a solid block). Its surface follows the gauge: 42 of 69 at first, full at the target.
+- Liquid title: a copy of the text (`.slop-fill`), cut by a two-layer mask (a wave strip over a
+  solid block). The mask slides sideways and the copy inside slides back, so only the wave moves. Its surface follows the gauge: 42 of 69 at first, full at the target.
   Avoid `container-type` on the hero column: it clips the fill's descenders.
 - Download button that leans toward the pointer anywhere on the page (at most 16 × 10 px)
   and throws tiles on click.
@@ -65,7 +65,7 @@ effects need a fine pointer.
   rush, with bigger jumps per tap. At 420 it bursts, shoves the wallpaper along, and the count
   becomes an endless number about two screens wide: the first two digits count up, the first
   ~30 digits keep rerolling and jittering (tame at the head, wilder toward the tail), and later
-  digits keep a one-time random scatter. Updates run on `requestAnimationFrame` at about 7 fps
+  digits keep a one-time random scatter. Updates run at about 7 fps, only in sight,
   to stay cheap. Not a real count.
 - Two marquee rows on a wavy, sloshing band of glass (seamless loop).
 - Widgets that tilt toward the pointer anywhere on the page. The widgets themselves have no
@@ -80,6 +80,43 @@ effects need a fine pointer.
   of the page, bursts and sprays tiles that pile up; scrolling up sweeps them away.
 - Install steps that pour in with scroll; jelly letters on the wordmark and headings
   (letters split into hidden spans, text kept as `aria-label`).
+
+## Keeping it light
+
+The glass is what costs: for every pane, on every frame, the browser stops drawing the window to
+fetch, blur and recolor what is behind it. A small pane costs as much as a large one, and one
+moving pixel anywhere can mean a new frame for all of them. So:
+
+- **One clock** (`src/ambient.js`): what moves by itself (title, marquee, rattling tube, shaking
+  gauge) is wound forward by the wallpaper when it draws, never in between. When anything
+  happens that is sixty frames a second, also on faster screens; at rest thirty while the title
+  or the marquee is in sight, else twenty. New endless animations join with `data-ambient` or
+  `joinAmbient`.
+- **Shared panes** (`src/panes.js`): panes of the same glass that stand still next to each other
+  share one `backdrop-filter`, cut to their outlines. One that moves by itself (a theme under the
+  pointer, a step pouring in) gets its own back meanwhile.
+- **Transforms only**: never animate `mask-position`, sizes or colors in an endless animation;
+  they repaint on every frame, even out of sight.
+- **Scroll-driven animations come off at rest** (`.at-rest`): Chrome stays awake for as long as
+  one exists.
+- The cloth's shape is worked out on a mesh of 9-point cells, not at every pixel.
+- Measure what the page needs with a `ResizeObserver`, not when a script starts: Safari may run
+  scripts before the styles are there.
+
+Measured on 29 December 2026 against the page before, in headless Chrome 149 on an M5 Pro at
+1440 × 900 @2x, in milliseconds of work per second (medians of three):
+
+| Page is               | Graphics card | Processor |
+| --------------------- | ------------- | --------- |
+| at rest, title        | 72 → 28       | 288 → 172 |
+| at rest, widgets      | 153 → 21      | 406 → 80  |
+| at rest, charts       | 85 → 20       | 320 → 80  |
+| at rest, install      | 83 → 20       | 308 → 80  |
+| scrolling             | 144 → 72      | 456 → 324 |
+| following the pointer | 150 → 58      | 533 → 333 |
+
+Repaints at rest went from 180 a second to none, and the first load from 198 to 146 KB. The app
+pictures stay lossless: AVIF would save a tenth to a fifth and soften them.
 
 ## Copy rules
 

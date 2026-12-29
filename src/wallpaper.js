@@ -3,41 +3,64 @@
 // cloth, picking a theme recolors it sheet by sheet, and the pointer drags it along.
 // Under prefers-reduced-motion it is a still picture; without WebGL 2 the CSS gradient behind
 // it stays.
+import {
+  ambientShown,
+  ambientHurries,
+  releaseAmbient,
+  windAmbient,
+} from "./ambient.js";
 import { hexToRgb, linear, themeGradient } from "./theme.js";
 
+// The cloth's shape is smooth, so it is worked out at the corners of a coarse mesh (one every CELL
+// points) rather than at every pixel, about a hundred times less often. Between the corners it is
+// put back together from heights and slopes, which hides the mesh completely.
 const VERTEX = `#version 300 es
-void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0, 1); }`;
-
-const FRAGMENT = `#version 300 es
-precision highp float; precision highp int; out vec4 o;
+precision highp float; precision highp int;
 uniform vec2 size, cam, pointer, pull; // cam: the point of the cloth in the middle; pull: how far the pointer drags it
-uniform float px, time, drift, glow, grain; // px: pixels per point of the cloth
-uniform vec3 sheet[56];
+uniform float px, time, drift; // px: pixels per point of the cloth
+uniform ivec2 mesh;
+out vec4 shape; out vec4 blot; // shape: height, slope and closeness of the pointer; blot: noise for four sheets
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
   return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + 1.), f.x), f.y) * 2. - 1.; }
 float soft(vec2 p) { return n2(p) * .65 + n2(p * 1.9 + 7.3) * .25; }
-// A place on a sheet: x runs from its crease (0) to the next one (1).
-vec3 dye(float id, float x) { int k = int(mod(id + 4., 8.)) * 7; x = clamp((x + .25) / 1.5, 0., 1.) * 6.; int i = int(min(floor(x), 5.)); return mix(sheet[k + i], sheet[k + i + 1], x - float(i)); }
+float near(vec2 s) { vec2 d = s - pointer / px; return exp(-dot(d, d) / 26000.); }
+vec2 place(vec2 s) { return cam + s - pull * near(s); }
 // How far along the folds a place is: the whole part counts sheets, the rest runs from crease to crease.
-float fold(vec2 p) {
-  vec2 q = p / 620.; q = mat2(.8, .6, -.6, .8) * q; q.y *= 1.9;
+float fold(vec2 s) {
+  vec2 q = place(s) / 620.; q = mat2(.8, .6, -.6, .8) * q; q.y *= 1.9;
   vec2 w = vec2(soft(q * .8 + vec2(time * .05, 1.7)), soft(q * .8 + vec2(9.1, -time * .04)));
   return q.y * .75 + .95 * soft(q * vec2(.55, .8) + w * .9 + vec2(0, time * .03)) + w.x * .35 + drift;
 }
 void main() {
-  vec2 s = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) - size * .5, d = (s - pointer) / px;
-  float near = exp(-dot(d, d) / 26000.);
-  vec2 p = cam + s / px - pull * near;
-  float f = fold(p), slope = length(vec2(dFdx(f), dFdy(f))) * px + 1e-5;
-  vec3 light = vec3(0), tone = vec3(0);
-  for (int k = 0; k < 3; k++) { // red, green and blue part a little at the crease
-    float x = f + (float(k) - 1.) * .35 * (.004 + slope * 2.2), t = fract(x), id = floor(x);
-    float up = smoothstep(0., clamp(slope * 1.4 / px, .0006, .2), t);
-    float body = pow(1. - t, 1.7) * .95 + .10 + .22 * exp(-pow((t - .72) / .13, 2.)) + exp(-t / .012) * .55;
-    light[k] = mix(.10, body, up); tone[k] = dye(id, t + .235 * n2(p / 420. + id))[k];
-  }
-  vec3 c = tone * (.05 + 1.12 * light) * (1. + glow * near);
+  vec2 at = vec2(gl_VertexID % (mesh.x + 1), gl_VertexID / (mesh.x + 1)) / vec2(mesh);
+  vec2 s = (at - .5) * size / px;
+  float f = fold(s); vec2 slope = vec2(fold(s + vec2(1, 0)), fold(s + vec2(0, 1))) - f;
+  shape = vec4(f - .5 * dot(slope, s), slope, near(s));
+  // Every sheet has its own noise. A place needs those of the sheets around it, kept by sheet
+  // number modulo four so that neighboring corners agree on which is which.
+  vec2 p = place(s) / 420.; float first = floor(f) - 1.;
+  for (int i = 0; i < 4; i++) { float id = first + float(i); blot[int(mod(id, 4.))] = n2(p + id); }
+  gl_Position = vec4(at.x * 2. - 1., 1. - at.y * 2., 0, 1);
+}`;
+
+const FRAGMENT = `#version 300 es
+precision highp float; precision highp int; out vec4 o;
+in vec4 shape; in vec4 blot;
+uniform vec2 size; uniform float px, glow, grain;
+uniform vec3 sheet[56];
+float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+// A place on a sheet: x runs from its crease (0) to the next one (1).
+float dye(float id, float x, int k) { int s = int(mod(id + 4., 8.)) * 7; x = clamp((x + .25) / 1.5, 0., 1.) * 6.; int i = int(min(floor(x), 5.)); return mix(sheet[s + i][k], sheet[s + i + 1][k], x - float(i)); }
+void main() {
+  vec2 s = (vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) - size * .5) / px;
+  float f = shape.x + .5 * dot(shape.yz, s), slope = length(shape.yz) + 1e-5;
+  vec3 x = f + vec3(-1, 0, 1) * .35 * (.004 + slope * 2.2); // red, green and blue part a little at the crease
+  vec3 t = fract(x), id = floor(x), hump = (t - .72) / .13, tone;
+  vec3 body = pow(1. - t, vec3(1.7)) * .95 + .10 + .22 * exp(-hump * hump) + exp(-t / .012) * .55;
+  vec3 light = mix(vec3(.10), body, smoothstep(0., clamp(slope * 1.4 / px, .0006, .2), t));
+  for (int k = 0; k < 3; k++) tone[k] = dye(id[k], t[k] + .235 * blot[int(mod(id[k], 4.))], k);
+  vec3 c = tone * (.05 + 1.12 * light) * (1. + glow * shape.w);
   // White words lie on this, so the cloth itself never gets brighter than a cap. The rims may.
   float y = dot(c, vec3(.2126, .7152, .0722)); c /= sqrt(1. + y * y / (CAP * CAP));
   c += pow(max(light - .86, 0.), vec3(1.4)) * .75;
@@ -45,6 +68,9 @@ void main() {
   c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c));
   o = vec4(c + (h1(gl_FragCoord.xy + grain) + h1(gl_FragCoord.yx + grain + 71.) - 1.) * .022, 1);
 }`.replaceAll("CAP", ".33");
+
+/** Points of the cloth between two corners of the mesh. */
+const CELL = 9;
 
 const smooth = (x) => {
   const t = Math.min(Math.max(x, 0), 1);
@@ -76,7 +102,9 @@ export const cloth = {
   shove() {},
 };
 
-const NAMES = "size cam pointer pull px time drift glow grain sheet".split(" ");
+const NAMES = "size cam pointer pull mesh px time drift glow grain sheet".split(
+  " ",
+);
 
 /** Compiles the shader; returns the places of its settings, or null if it can't run. */
 const compile = (gl) => {
@@ -93,9 +121,24 @@ const compile = (gl) => {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   return Object.fromEntries(
     NAMES.map((name) => [name, gl.getUniformLocation(program, name)]),
   );
+};
+
+/** Two triangles for every cell of a mesh of `columns` by `rows`. */
+const triangles = (columns, rows) => {
+  const corners = new Uint16Array(columns * rows * 6);
+  let at = 0;
+  for (let y = 0; y < rows; y += 1)
+    for (let x = 0; x < columns; x += 1) {
+      const a = y * (columns + 1) + x;
+      const b = a + columns + 1;
+      corners.set([a, b, a + 1, a + 1, b, b + 1], at);
+      at += 6;
+    }
+  return corners;
 };
 
 const start = (canvas) => {
@@ -136,27 +179,41 @@ const start = (canvas) => {
   let drawn = 0;
   let scrolledAt = -10;
   let lost = false;
+  // The window, measured only when it changes, and the mesh over it.
+  let [w, h, zoom, corners] = [1, 1, 1, 0];
+  // The colors on the graphics card are still right.
+  let painted = false;
 
   const resize = () => {
-    const { clientWidth: w, clientHeight: h } = canvas;
+    w = Math.max(canvas.clientWidth, 1);
+    h = Math.max(canvas.clientHeight, 1);
+    zoom = Math.max(w, h) / 1000;
     const wanted = Math.min(window.devicePixelRatio || 1, 1.5);
     // The cloth is soft, so two million pixels are plenty on any screen.
-    const scale =
-      quality * Math.min(wanted, Math.sqrt(2e6 / Math.max(w * h, 1)));
+    const scale = quality * Math.min(wanted, Math.sqrt(2e6 / (w * h)));
     canvas.width = Math.max(1, Math.round(w * scale));
     canvas.height = Math.max(1, Math.round(h * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
+    const mesh = [w, h].map((side) => Math.ceil(side / zoom / CELL));
+    const cells = triangles(...mesh);
+    corners = cells.length;
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cells, gl.STATIC_DRAW);
+    gl.uniform2i(uniform.mesh, ...mesh);
   };
 
   const draw = (now) => {
     if (lost) return;
-    const css = canvas.width / Math.max(canvas.clientWidth, 1);
-    const zoom = Math.max(canvas.clientWidth, canvas.clientHeight) / 1000;
-    const colors = sheets.flatMap((sheet, k) => {
+    const css = canvas.width / w;
+    if (!painted) {
+      const age = calm.matches ? 10 : now - changedAt;
       // One sheet after the other takes its new colors.
-      const t = calm.matches ? 1 : smooth((now - changedAt - k * 0.055) / 0.32);
-      return sheet.map((v, i) => from[k][i] + (v - from[k][i]) * t);
-    });
+      const colors = sheets.flatMap((sheet, k) => {
+        const t = smooth((age - k * 0.055) / 0.32);
+        return sheet.map((v, i) => from[k][i] + (v - from[k][i]) * t);
+      });
+      gl.uniform3fv(uniform.sheet, colors);
+      painted = age > 1;
+    }
     const travel = calm.matches ? 0 : (window.scrollY * 0.3) / zoom;
     gl.uniform2f(uniform.size, canvas.width, canvas.height);
     gl.uniform2f(uniform.cam, 700 + travel * 0.2, 420 + travel);
@@ -167,29 +224,47 @@ const start = (canvas) => {
     gl.uniform1f(uniform.grain, calm.matches ? 0 : (drawn % 64) * 3.7);
     gl.uniform2f(
       uniform.pointer,
-      (hand.atX - canvas.clientWidth / 2) * css,
-      (hand.atY - canvas.clientHeight / 2) * css,
+      (hand.atX - w / 2) * css,
+      (hand.atY - h / 2) * css,
     );
     gl.uniform2f(uniform.pull, hand.dx / zoom, hand.dy / zoom);
-    gl.uniform3fv(uniform.sheet, colors);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0);
     drawn += 1;
   };
 
+  const isBusy = (now) =>
+    now - changedAt < 1.2 ||
+    now - scrolledAt < 0.3 ||
+    rush > 0.01 ||
+    ambientHurries() ||
+    cloth.heat > 0.01 ||
+    Math.abs(driftGoal - drift) > 0.002 ||
+    Math.hypot(hand.dx, hand.dy, hand.vx / 9, hand.vy / 9) > 0.4;
+
+  // At rest the title and the marquee need thirty frames a second and the slow drift of the cloth
+  // twenty. In between the page sleeps until the timer, or something the cloth reacts to, asks
+  // for the next one.
+  let frame = 0;
+  let timer = 0;
+  const wake = () => {
+    clearTimeout(timer);
+    timer = 0;
+    frame ||= requestAnimationFrame(step);
+  };
+
   const step = (ms) => {
-    if (calm.matches) return;
-    requestAnimationFrame(step);
+    frame = 0;
+    if (calm.matches || lost) return;
     const now = ms / 1000;
-    const busy =
-      now - changedAt < 1.2 ||
-      now - scrolledAt < 0.3 ||
-      rush > 0.01 ||
-      cloth.heat > 0.01 ||
-      Math.abs(driftGoal - drift) > 0.002 ||
-      Math.hypot(hand.dx, hand.dy, hand.vx / 9, hand.vy / 9) > 0.4;
-    // Drifting alone needs only thirty frames a second.
-    if (!busy && now - last < 0.03) return;
+    const busy = isBusy(now);
     const gap = now - last;
+    // Sixty a second is plenty, also on faster screens.
+    if (gap < 0.0125) {
+      wake();
+      return;
+    }
+    if (busy) wake();
+    else timer = setTimeout(wake, ambientShown() ? 26 : 43);
     const dt = Math.min(gap, 0.05);
     last = now;
     if (busy && gap < 0.25) {
@@ -219,40 +294,41 @@ const start = (canvas) => {
       hand[v] += (-hand[d] * 70 - hand[v] * 6) * dt;
       hand[d] += hand[v] * dt;
     }
+    windAmbient(Math.min(gap, 0.25));
     draw(now);
   };
 
   const refresh = () => {
     if (calm.matches) draw(performance.now() / 1000);
   };
-  resize();
-  hand.x = hand.atX = canvas.clientWidth / 2;
-  hand.y = hand.atY = canvas.clientHeight / 2;
-  draw(0);
-  canvas.classList.add("ready");
-  if (!calm.matches) requestAnimationFrame(step);
-
-  window.addEventListener("resize", () => {
+  // Reports once at the start, when the styles are there. (Safari may run scripts before that.)
+  new ResizeObserver(() => {
+    if (lost) return;
     resize();
     draw(performance.now() / 1000);
-  });
+    canvas.classList.add("ready");
+    if (!calm.matches) wake();
+  }).observe(canvas);
   window.addEventListener(
     "scroll",
     () => {
       scrolledAt = performance.now() / 1000;
+      if (!calm.matches) wake();
     },
     { passive: true },
   );
   calm.addEventListener("change", () => {
     if (calm.matches) refresh();
-    else requestAnimationFrame(step);
+    else wake();
   });
   document.addEventListener("slopometer:themechange", () => {
     from = sheets;
     sheets = sheetsOf(themeGradient());
     changedAt = performance.now() / 1000;
+    painted = false;
     driftGoal += 0.07;
     refresh();
+    wake();
   });
   if (window.matchMedia("(pointer: fine)").matches) {
     window.addEventListener("pointermove", ({ clientX, clientY }) => {
@@ -268,6 +344,7 @@ const start = (canvas) => {
       hand.x = clientX;
       hand.y = clientY;
       hand.on = 1;
+      wake();
     });
     document.documentElement.addEventListener("pointerleave", () => {
       hand.on = 0;
@@ -277,17 +354,23 @@ const start = (canvas) => {
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     lost = true;
+    releaseAmbient();
     canvas.classList.remove("ready");
   });
   canvas.addEventListener("webglcontextrestored", () => {
     uniform = compile(gl);
     lost = !uniform;
+    painted = false;
+    if (lost) return;
     resize();
     refresh();
-    canvas.classList.toggle("ready", !lost);
+    wake();
+    canvas.classList.add("ready");
   });
   cloth.shove = () => {
-    if (!calm.matches) driftGoal += 0.6;
+    if (calm.matches) return;
+    driftGoal += 0.6;
+    wake();
   };
 };
 

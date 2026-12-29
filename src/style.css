@@ -2,9 +2,7 @@
    fills the window (wallpaper.js), the app's views and everything to read sit on dark glass,
    and headlines are set in Instrument Serif.
    Every effect is CSS or small local JS; all motion stops under prefers-reduced-motion. */
-@import "@fontsource-variable/inter/wght.css";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "./fonts.css";
 
 :root {
   /* Theme contract: src/theme.js overrides these from the app's presets. --l1..--l4 are the
@@ -37,6 +35,17 @@
   color: var(--text);
   color-scheme: dark;
   background: var(--night);
+}
+/* The pointer's tilt concerns only the element it is set on. */
+@property --rx {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --ry {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 @property --level {
   syntax: "<number>";
@@ -185,6 +194,47 @@ body.slop::before {
   -webkit-backdrop-filter: blur(14px) brightness(0.241) saturate(3.18);
   backdrop-filter: blur(14px) brightness(0.241) saturate(3.18);
 }
+/* Panes that share one (panes.js): the group has the glass, cut to their outlines. */
+.shared-glass {
+  position: relative;
+  z-index: 0;
+}
+.shared-glass::before,
+.track.shared-glass::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: var(--panes);
+  -webkit-backdrop-filter: blur(14px) brightness(0.241) saturate(3.18);
+  backdrop-filter: blur(14px) brightness(0.241) saturate(3.18);
+}
+/* The chart track has two kinds of glass: the charts' and that of the labels below them. */
+.track.shared-glass::after {
+  clip-path: var(--labels);
+}
+.slop-tube.shared-glass {
+  position: fixed;
+  z-index: 30;
+}
+.desktop.shared-glass::before,
+.track.shared-glass::before {
+  -webkit-backdrop-filter: blur(1.5px) brightness(0.241) saturate(3.18);
+  backdrop-filter: blur(1.5px) brightness(0.241) saturate(3.18);
+}
+.shares-glass:not(.own-glass) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.measuring,
+.measuring .shares-glass {
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
 
 /* Display type */
 h2,
@@ -264,6 +314,11 @@ section {
     transform-origin: bottom;
     animation: tube-fill linear both;
     animation-timeline: scroll(root);
+  }
+  /* The page isn't scrolling (main.js). */
+  .at-rest .tube-fill {
+    animation: none;
+    scale: 1 var(--filled);
   }
 }
 /* Bottom of the page: the cap blows and the tube shakes while JS sprays tiles. */
@@ -395,11 +450,13 @@ section {
 }
 
 /* Liquid title: slop sloshes inside glass letters, as high as the gauge's count (--level, 0
-   to 1). The h1 itself is the glass; its ::before copy is the slop, cut by a wave mask. */
+   to 1). The h1 itself is the glass; the copy in .slop-fill is the slop, cut by a wave mask.
+   The mask slides to the right and the copy inside slides back just as fast, so the letters
+   stand still. Both are transforms, so the graphics card does it alone and nothing repaints. */
 .liquid {
   position: relative;
   isolation: isolate;
-  /* Sized so the ~3.9em-wide word fits its hero column and never wraps, so the ::before copy
+  /* Sized so the ~3.9em-wide word fits its hero column and never wraps, so the copy
      lines up letter for letter. (Not container units: a size container on the column clips
      the fill's descenders.) */
   font-size: clamp(76px, 12vw, 178px);
@@ -409,15 +466,14 @@ section {
   color: rgb(255 255 255 / 0.46);
   text-shadow: 0 6px 40px rgb(0 0 0 / 0.4);
 }
-.liquid::before {
+.slop-fill {
   /* The surface runs from under the p's tail up to over the l and the t. */
   --surface: calc(1.16em - var(--level) * 1.08em);
-  content: attr(data-text);
-  content: attr(data-text) / "";
   position: absolute;
   /* A little larger than the line box so the mask covers descenders (the p's tail)
-     and any overhang on the right. The text itself stays anchored top-left. */
-  inset: 0 -0.5em -0.35em 0;
+     and any overhang on the right, and one wave wider on the left, where it comes from.
+     The text itself stays anchored top-left. */
+  inset: 0 -0.5em -0.35em -1.7em;
   color: #fff;
   text-shadow: none;
   /* Two mask layers: a thin wave strip for the surface and a solid block below it. */
@@ -433,10 +489,23 @@ section {
   animation: slosh 3.4s linear infinite;
   pointer-events: none;
 }
+.slop-fill > span {
+  display: block;
+  transform: translateX(1.7em);
+  animation: slosh-back 3.4s linear infinite;
+}
+.slop-fill > span::before {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+}
 @keyframes slosh {
   to {
-    -webkit-mask-position-x: 1.7em, 0;
-    mask-position-x: 1.7em, 0;
+    transform: translateX(1.7em);
+  }
+}
+@keyframes slosh-back {
+  to {
+    transform: none;
   }
 }
 
@@ -767,7 +836,8 @@ section {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;
+  /* One wave wider on the left, where it comes from. */
+  inset: 0 0 0 -480px;
   background: rgb(255 255 255 / 0.05);
   -webkit-backdrop-filter: blur(8px) brightness(0.241) saturate(3.18);
   backdrop-filter: blur(8px) brightness(0.241) saturate(3.18);
@@ -781,8 +851,7 @@ section {
 }
 @keyframes band-slosh {
   to {
-    -webkit-mask-position-x: 480px, 0;
-    mask-position-x: 480px, 0;
+    transform: translateX(480px);
   }
 }
 .marquee-row {
@@ -921,7 +990,10 @@ section {
   padding: 10px var(--gutter) 40px;
 }
 .panel {
-  flex: 0 0 min(500px, 84vw);
+  /* A width, not a flex basis: Safari and Firefox leave that out of the track's own width, and
+     then its shared glass would end before the last panels. */
+  flex: none;
+  width: min(500px, 84vw);
   display: grid;
   grid-template-rows: 1fr auto;
   justify-items: center;
@@ -1038,6 +1110,10 @@ section {
     animation-timeline: view();
     animation-range: entry 0% cover 30%;
   }
+  .at-rest .install ol:not(.seen) li,
+  .at-rest .install li:not(.own-glass) {
+    animation: none;
+  }
 }
 @keyframes pour-in {
   from {
@@ -1149,7 +1225,9 @@ section {
 }
 .slop-footer a {
   color: var(--goo);
-  margin-right: 12px;
+}
+.slop-footer a[href^="mailto:"] {
+  margin-left: 12px;
 }
 
 @media (max-width: 900px) {
@@ -1201,6 +1279,11 @@ section {
   .glass,
   .marquee::before {
     background: var(--night);
+  }
+  .glass,
+  .marquee::before,
+  .shared-glass.shared-glass::before,
+  .shared-glass.shared-glass::after {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
