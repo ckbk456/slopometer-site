@@ -12,58 +12,72 @@ not presented as an Infinitex commercial product or service. Decided by the owne
 
 ## Identity
 
-- Display face: Fredoka Variable (weights 600–700, `--display`) for the wordmark, title,
-  headings, marquee and card titles. Body: Bricolage Grotesque Variable. Both bundled from
-  Fontsource at exact pinned versions (SIL OFL).
-- Default palette: the app's default preset, Slop Electric (levels `#93C5FD`, `#3B82F6`,
-  `#4F46E5`, `#3730A3`, accent `#3730A3`, goo `#488DFF`, empty `#D4E6FB`), on a tinted page
-  with eggplant ink `#2A1636`, paper `#FBFDF5`, and bubblegum `#FF8FB1`. Slop Green was
-  removed from the app and the site.
-- Every themable color comes from `--l0`..`--l4`, `--slop`, `--goo` and the derived
-  `--pistachio`. `--gum`, `--ink`, `--paper` and `--muted` stay fixed. `src/theme.js`
-  overrides the themable ones from the app's 10 presets (`Sources/SlopometerCore/ThemePreset.swift`
-  in the app repo), so the picker recolors the whole page. The choice is kept in
-  `localStorage` under `slopometer-theme`.
+The site, the launch film and the app's widgets share one look (owner's request, 29 December
+2026): white serif headlines and dark glass on a folded cloth in the theme's colors. The
+quirks are the page's own.
+
+- Display face: Instrument Serif (`--display`) for the title, headings and marquee; its italic
+  is kept for two punchlines, "quantified." and "detector.". Everything small is Inter
+  Variable; numbers ask for the system's rounded face first, as the app does. Both are bundled
+  from Fontsource at exact pinned versions (SIL OFL).
+- Default palette: the app's default preset, Slop Electric, in its **dark** appearance (levels
+  `#312E81`, `#4338CA`, `#3B82F6`, `#7DD3FC`). The page has no light appearance: the film has
+  none either.
+- Every themable color comes from `--l1`..`--l4`, `--on1`..`--on4` (text on those), `--goo` and
+  `--night`. `--gum` (`#FF8FB1`, the gauge's needle), white and the `--soft` white stay fixed.
+  `src/theme.js` sets the themable ones from the app's 10 presets
+  (`Sources/SlopometerCore/ThemePreset.swift` in the app repo), so the picker recolors the
+  whole page. The choice is kept in `localStorage` under `slopometer-theme`.
+- Glass (`.glass`): macOS 27's dark widget glass, measured on a Mac and written as CSS: a slight
+  blur, `brightness(0.241) saturate(3.18)`, then 5% white. Panes with more to read are frosted;
+  the menu has the lighter glass of a real menu. Browsers without backdrop filters, and people
+  who ask for less transparency, get a plain dark pane.
 
 ## Structure
 
-Hero (liquid title, tagline, download button, gauge) → gooey drips into a two-row marquee →
-"The slop tray" (the three widget sizes on a desktop, and the theme picker) → "Slop, plated five ways" chart
+Hero (liquid title, tagline, download button, gauge) → a glass band with the two-row marquee →
+"The slop tray" (the three widget sizes, and the theme picker) → "Slop, plated five ways" chart
 track → install steps beside "Today's menu" (username-only vs read-only token) → "Not a
-slop detector." fine print → footer. Content is centered at `--wrap` (1240 px) with
-full-bleed section backgrounds.
+slop detector." fine print → footer. Content is centered at `--wrap` (1240 px). The wallpaper
+lies behind the whole page; sections have no backgrounds of their own.
 
 ## Effects
 
 All effects are local CSS/JS, fit the CSP, stop under `prefers-reduced-motion`, and pointer
 effects need a fine pointer.
 
-- Cursor-trailing blob, blurred on its own GPU layer and moved with `transform`.
-- Liquid title: a `::before` copy of the text in `--slop`, cut by a two-layer mask (a sloshing
-  wave strip over a solid block) so the surface sits mid-way through the lowercase letters and
-  descenders such as the p's tail fill too. Avoid `container-type` on the hero column: it
-  clips the fill's descenders.
-- Sparkle gradient tagline with popping stars.
-- Download button that leans toward the pointer anywhere on the page (at most 16 × 10 px),
-  with a splat on click.
+- Wallpaper (`src/wallpaper.js`): the film's cloth, drawn live with WebGL 2. It drifts slowly,
+  slides at a third of the scroll, wobbles after the pointer like jelly, and takes a new theme
+  sheet by sheet. It draws at most two million pixels, thirty times a second when nothing
+  happens, and fewer pixels when the graphics card is slow. White text lies on it, so its
+  brightness is capped (`CAP`), and soft shade lies under the copy. Reduced motion gets a still
+  picture; without WebGL 2 a CSS gradient shows.
+- Tiles (`src/tiles.js`): the film's confetti of calendar tiles, on one canvas that only runs
+  while something is in the air. The download button, the gauge and the slop-o-meter throw them.
+- Liquid title: a `::before` copy of the text, cut by a two-layer mask (a sloshing wave strip
+  over a solid block). Its surface follows the gauge: 42 of 69 at first, full at the target.
+  Avoid `container-type` on the hero column: it clips the fill's descenders.
+- Download button that leans toward the pointer anywhere on the page (at most 16 × 10 px)
+  and throws tiles on click.
 - Gauge (0–69, starts at 42): each tap adds 1–3 and always stops on 67 ("Six seven.") and
-  69 ("Nice."). Past 69 it over-revs: it shakes, bulges, glows hot, puffs steam and warps
-  through the `#warp` SVG displacement filter, with bigger jumps per tap. At 420 it bursts
-  into shards and the count becomes an endless number about two screens wide: the first two
-  digits count up, the first ~30 digits keep rerolling and jittering (tame at the head,
-  wilder toward the tail), and later digits keep a one-time random scatter. Updates run on
-  `requestAnimationFrame` at about 7 fps to stay cheap. Not a real count.
-- Two flat marquee rows (no tilt, seamless loop).
-- Desktop of widgets that tilts toward the pointer anywhere on the page. The widgets
-  themselves have no hover or click effects, like the real ones (owner's decision,
-  23 December 2026).
-- Picking a theme swaps every app picture for that preset's render once it has decoded.
+  69 ("Nice.", with two poppers, as in the film). Past 69 it over-revs: it shakes, bulges,
+  glows, spits tiles, warps through the `#warp` SVG displacement filter and makes the wallpaper
+  rush, with bigger jumps per tap. At 420 it bursts, shoves the wallpaper along, and the count
+  becomes an endless number about two screens wide: the first two digits count up, the first
+  ~30 digits keep rerolling and jittering (tame at the head, wilder toward the tail), and later
+  digits keep a one-time random scatter. Updates run on `requestAnimationFrame` at about 7 fps
+  to stay cheap. Not a real count.
+- Two marquee rows on a wavy, sloshing band of glass (seamless loop).
+- Widgets that tilt toward the pointer anywhere on the page. The widgets themselves have no
+  hover or click effects, like the real ones (owner's decision, 23 December 2026).
+- Picking a theme swaps every app picture for that preset's render once it has decoded. The
+  chosen theme wears the ring and check of a day that reached its target.
 - Chart track after camillemormal.com (via Hyperplexed): starts centered; pressing anywhere
   in the section and dragging half the window width moves it end to end; drags resume where
   the last stopped; pictures drift slightly inside their frames; each update is a 1.2 s `animate()`.
   Trackpad sideways swipes and arrow/Home/End keys on the focused track also move it.
 - "slop-o-meter" scroll tube (1100 px and wider) that fills with scroll and, at the bottom
-  of the page, blows its cap and sprays slop into a growing puddle.
+  of the page, bursts and sprays tiles that pile up; scrolling up sweeps them away.
 - Install steps that pour in with scroll; jelly letters on the wordmark and headings
   (letters split into hidden spans, text kept as `aria-label`).
 
@@ -93,21 +107,21 @@ effects need a fine pointer.
 The tray's widgets and the five chart panels are renders of the app's own SwiftUI views, never
 redrawings (owner's decision, 23 December 2026). `tools/capture/capture.sh` exports the app's
 source at a release tag, compiles its view files with a small harness on a Mac, and writes one
-set of 2x PNGs per theme preset; `tools/capture/webp.py` turns them into
-`public/shots/<preset>/*.webp`. Current set: app 1.1.0, light appearance.
+set of PNGs per theme preset (2x, widgets 2.5x); `tools/capture/webp.py` turns them into
+lossless `public/shots/<preset>/*.webp`. Current set: app 1.1.2, dark appearance, see-through:
+the pictures hold only what the app draws, and the page puts its glass behind them.
 
-| Picture                             | App view                                                                |
-| ----------------------------------- | ----------------------------------------------------------------------- |
-| `widget-small`, `-medium`, `-large` | `WidgetContent`, at the widget's own size, margins and light background |
-| `grid`, `columns`, `line`           | `SlopChart`, as in the app window, with its axes and legend             |
-| `quota`                             | `QuotaCard` in `App/MainView.swift`                                     |
-| `menu`                              | `MenuPanel` and `MenuBarLabel`; the bar and wallpaper are set dressing  |
+| Picture                             | App view                                                    |
+| ----------------------------------- | ----------------------------------------------------------- |
+| `widget-small`, `-medium`, `-large` | `WidgetContent`, at the widget's own size and margins       |
+| `grid`, `columns`, `line`           | `SlopChart`, as in the app window, with its axes and legend |
+| `quota`                             | `QuotaCard` in `App/MainView.swift`                         |
+| `menu`, `bar`                       | `MenuPanel` and `MenuBarLabel`                              |
 
-- All pictures share one sample history (`tools/capture/Sources/Capture/Sample.swift`) ending on
-  a Thursday with 42. Sample data goes in through stubs, so capturing never reads the installed
+- All pictures share one sample history (`tools/capture/Sources/Capture/Sample.swift`), the
+  launch film's: it ends on a Thursday with 42, and one day has 420. Sample data goes in through stubs, so capturing never reads the installed
   app's settings, Keychain or cache.
-- Liquid Glass can't be drawn offscreen, so the widgets, quota card and menu panel show the
-  app's macOS 14 and 15 look.
-- The page adds only what macOS adds around a widget: rounded corners, a soft shadow and a
-  wallpaper, here in the theme's colors. The ink frame is the page's.
+- Liquid Glass can't be drawn offscreen, so the pictures leave it out and the page draws it.
+- The page adds only what macOS adds around a widget: glass, rounded corners, a soft shadow and
+  a wallpaper, here in the theme's colors. The chart panels' glass and name tags are the page's.
 - Recapture when a release changes these views or the presets (see [commands](commands.md)).

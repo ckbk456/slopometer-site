@@ -15,13 +15,22 @@ final class AppModel {
     var isSyncing: Bool { false }
     var syncStage: SyncStage? { nil }
     var widgetProblem: String? { nil }
-    var connectionLabel: String { ConnectionLabel.describe(fineGrained: 0, classic: 0) }
+    var connectionLabel: String { "Public profile (username only)" }
+    var hasToken: Bool { false }
+    var accountSource: String { "" }
+    var accountFromTokens: Bool { false }
     var refreshLabel: String { "Refresh Now" }
-    var menuBarTitle: String { snapshot.todayCount.map(String.init) ?? "–" }
+    var menuBarTitle: String {
+        snapshot.quota.map { "\($0.count)/\($0.target)" }
+            ?? snapshot.todayCount.map(String.init) ?? "–"
+    }
     var menuBarDescription: String { menuBarTitle }
     var openWindowAction: OpenWindowAction?
     func refresh() async {}
     func openMainWindow() {}
+    var goalPaused: Bool { settings.goalIsPaused(tokenUsable: tokenUsable) }
+    static let goalPausedNote = "Daily goal paused: PRs need a token"
+    func openSettings(at anchor: SettingsAnchor) {}
 }
 
 @MainActor @Observable
@@ -39,3 +48,7 @@ enum BuildInfo {
     static let commit = ProcessInfo.processInfo.environment["CAPTURE_COMMIT"] ?? "unknown"
     static let summary = ProcessInfo.processInfo.environment["CAPTURE_VERSION"] ?? "unknown"
 }
+
+@MainActor func releaseWindowFocus() {}
+
+enum SettingsAnchor { case goal }

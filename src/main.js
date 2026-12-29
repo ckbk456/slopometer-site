@@ -1,5 +1,7 @@
-import "./theme.js";
 import "./style.css";
+import "./theme.js";
+import { cloth } from "./wallpaper.js";
+import { sweep, toss } from "./tiles.js";
 
 // Pointer effects only run with a fine pointer and without a reduced-motion preference.
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -7,46 +9,8 @@ const finePointer = window.matchMedia("(pointer: fine)").matches;
 const fancy = !calm && finePointer;
 const random = (min, max) => Math.random() * (max - min) + min;
 
-// Cursor blob trails the pointer.
-const blob = document.querySelector(".blob");
-if (fancy) {
-  document.documentElement.classList.add("has-pointer");
-  window.addEventListener("pointermove", ({ clientX, clientY }) => {
-    blob.animate(
-      { transform: `translate(${clientX}px, ${clientY}px)` },
-      { duration: 3000, fill: "forwards" },
-    );
-  });
-}
-
-// Sparkle tagline: wrap the text in a gradient and pop stars around it.
-const sparkle = document.querySelector(".sparkle-text");
-if (sparkle) {
-  const text = sparkle.textContent;
-  sparkle.textContent = "";
-  const gradient = document.createElement("span");
-  gradient.className = "grad";
-  gradient.textContent = text;
-  sparkle.append(gradient);
-  if (!calm) {
-    const starPath =
-      "M256 0c10 108 40 146 148 156-108 10-138 48-148 156-10-108-40-146-148-156C216 146 246 108 256 0z";
-    const popStar = () => {
-      const star = document.createElement("span");
-      star.className = "star";
-      star.setAttribute("aria-hidden", "true");
-      star.innerHTML = `<svg viewBox="96 0 320 312"><path d="${starPath}"/></svg>`;
-      star.style.setProperty("left", `${random(-6, 106)}%`);
-      star.style.setProperty("top", `${random(-40, 120)}%`);
-      sparkle.append(star);
-      setTimeout(() => star.remove(), 1000);
-    };
-    setInterval(popStar, 420);
-  }
-}
-
 // Magnetic download button: it leans toward the pointer from anywhere on the page,
-// pulling harder the closer the pointer gets. Splat on click.
+// pulling harder the closer the pointer gets. A click throws calendar tiles.
 const download = document.querySelector(".download");
 if (download && fancy) {
   let frame = 0;
@@ -63,32 +27,25 @@ if (download && fancy) {
     });
   });
 }
-download?.addEventListener("click", (event) => {
-  if (calm) return;
-  // Theme variables, so the splat follows the selected color preset.
-  const colors = ["var(--slop)", "var(--goo)", "var(--gum)", "var(--ink)"];
-  for (let i = 0; i < 18; i += 1) {
-    const drop = document.createElement("span");
-    drop.className = "splat";
-    const angle = random(0, Math.PI * 2);
-    const distance = random(60, 190);
-    drop.style.setProperty("left", `${event.clientX}px`);
-    drop.style.setProperty("top", `${event.clientY}px`);
-    drop.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
-    drop.style.setProperty("--dy", `${Math.sin(angle) * distance + 40}px`);
-    drop.style.setProperty("--size", `${random(10, 30)}px`);
-    drop.style.setProperty("--c", colors[i % colors.length]);
-    document.body.append(drop);
-    setTimeout(() => drop.remove(), 900);
-  }
+download?.addEventListener("click", ({ clientX, clientY }) => {
+  const box = download.getBoundingClientRect();
+  // A click from the keyboard has no place of its own.
+  toss({
+    x: clientX || box.left + box.width / 2,
+    y: clientY || box.top + box.height / 2,
+    count: 34,
+    speed: 820,
+  });
 });
 
-// Gauge: a 0-69 speedometer reading 42. Each tap adds slop. Past 69 the needle pins
-// and the glass over-revs: it shakes harder, heats up and puffs steam with every tap,
-// and each tap adds more. At 420 it bursts and the count runs away with random digits
-// until it is wider than the screen. CSS reads --v, --angle and --heat.
+// Gauge: a 0-69 speedometer reading 42. Each tap adds slop, and the title fills up with it.
+// Reaching 69 is celebrated as in the film. Past it the needle pins and the glass over-revs: it
+// shakes harder, heats up and spits tiles with every tap, the wallpaper starts to rush, and
+// each tap adds more. At 420 it bursts and the count runs away with random digits until it is
+// wider than the screen. CSS reads --v, --angle, --heat and --level.
 const glass = document.querySelector(".gauge-glass");
 const caption = document.querySelector(".gauge figcaption");
+const hero = document.querySelector(".hero");
 const countText = document.querySelector("[data-count]");
 const countLabel = document.querySelector("[data-count-label]");
 const warpMap = document.querySelector("#warp-map");
@@ -116,6 +73,8 @@ if (glass && caption && countText && countLabel) {
       `${value > max ? 90 + heat * 10 : -90 + (180 * value) / max}deg`,
     );
     caption.style.setProperty("--heat", heat);
+    hero.style.setProperty("--level", Math.min(value / max, 1));
+    cloth.heat = heat;
     // The glass bulges and ripples under pressure; the filter only applies while
     // revving, so the resting gauge stays crisp.
     warpMap?.setAttribute("scale", String(Math.round(heat * 38)));
@@ -124,30 +83,30 @@ if (glass && caption && countText && countLabel) {
     countText.textContent = value;
     countLabel.textContent = label(value);
   };
-  // Particles thrown out of the glass: steam puffs while revving, shards on burst.
-  const spray = (amount, kind, spread) => {
-    if (calm) return;
+  // Tiles spat out of the top of the glass.
+  const spit = (count, speed) => {
     const box = glass.getBoundingClientRect();
-    for (let i = 0; i < amount; i += 1) {
-      const bit = document.createElement("span");
-      bit.className = kind;
-      const angle = random(Math.PI * 1.05, Math.PI * 1.95);
-      const distance = random(spread * 0.4, spread);
-      bit.style.setProperty(
-        "left",
-        `${random(box.left + 40, box.right - 40)}px`,
-      );
-      bit.style.setProperty(
-        "top",
-        `${box.top + random(10, box.height * 0.5)}px`,
-      );
-      bit.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
-      bit.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
-      bit.style.setProperty("--size", `${random(14, 40)}px`);
-      bit.style.setProperty("--spin", `${random(-540, 540)}deg`);
-      document.body.append(bit);
-      setTimeout(() => bit.remove(), 1400);
-    }
+    toss({
+      x: box.left + box.width / 2,
+      y: box.top + box.height * 0.25,
+      spread: 2.4,
+      count,
+      speed,
+    });
+  };
+  // Two poppers, one from each side of the window, as when the film reaches its target.
+  const celebrate = () => {
+    const y = window.innerHeight * 0.85;
+    const speed = 900 + window.innerWidth * 0.75;
+    toss({ x: -10, y, aim: -0.95, spread: 0.9, count: 90, speed });
+    toss({
+      x: window.innerWidth + 10,
+      y,
+      aim: -Math.PI + 0.95,
+      spread: 0.9,
+      count: 90,
+      speed,
+    });
   };
   const burst = () => {
     glass.disabled = true;
@@ -158,8 +117,15 @@ if (glass && caption && countText && countLabel) {
     caption.classList.add("runaway");
     caption.removeAttribute("aria-live");
     caption.setAttribute("aria-label", "Way too many contributions");
-    spray(36, "shard", 420);
-    spray(14, "puff", 260);
+    const box = glass.getBoundingClientRect();
+    toss({
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+      count: 240,
+      speed: 1900,
+      size: 20,
+    });
+    cloth.shove();
     countLabel.textContent = "contributions today";
     // Not a real count: each digit is its own span, scattered off the number's
     // line and rerolled. The leading digits stay big and tame; craziness ramps up
@@ -225,7 +191,13 @@ if (glass && caption && countText && countLabel) {
         if (digits[i]) jitter(digits[i], i);
       }
     };
-    requestAnimationFrame(tick);
+    if (calm) {
+      // The same wreck of a number, standing still.
+      while (digits.length < budget) {
+        addDigit();
+        jitter(digits.at(-1), digits.length - 1);
+      }
+    } else requestAnimationFrame(tick);
   };
   // Swing in from zero on load.
   show(0);
@@ -234,11 +206,12 @@ if (glass && caption && countText && countLabel) {
     if (count >= max) {
       const heat = (count - max) / (blowAt - max);
       count += Math.round(random(8, 18) * (1 + heat));
-      spray(4 + Math.round(heat * 10), "puff", 120 + heat * 160);
+      spit(3 + Math.round(heat * 14), 700 + heat * 700);
     } else {
       // 1-3 per tap, but always stop on 67 and 69.
       const next = count + Math.round(random(1, 3));
       count = count < 67 ? Math.min(next, 67) : Math.min(next, max);
+      if (count === max) celebrate();
     }
     glass.classList.remove("tapped");
     void glass.offsetWidth;
@@ -256,41 +229,28 @@ if (glass && caption && countText && countLabel) {
   });
 }
 
-// Slop-o-meter: at the very bottom of the page the tube bursts and sprays slop
-// sideways like a broken pipe, with a puddle collecting underneath.
+// Slop-o-meter: at the very bottom of the page the tube bursts and sprays tiles sideways like
+// a broken pipe. They pile up in the corner until the page scrolls back up.
 const tube = document.querySelector(".slop-tube");
 const tubeGlass = document.querySelector(".tube-glass");
 if (tube && tubeGlass && !calm) {
-  const puddle = document.createElement("div");
-  puddle.className = "slop-puddle";
-  puddle.setAttribute("aria-hidden", "true");
-  document.body.append(puddle);
   let spewing = null;
+  let spewed = 0;
   const gush = () => {
+    // The pile is high enough after a while; the tube keeps rattling.
+    if (spewed > 420) return;
+    spewed += 3;
     const box = tubeGlass.getBoundingClientRect();
-    for (let i = 0; i < 3; i += 1) {
-      const drop = document.createElement("span");
-      drop.className = "spew";
-      const vx = -random(2, 11);
-      let vy = -random(3, 11);
-      const frames = [];
-      let x = 0;
-      let y = 0;
-      for (let step = 0; step <= 24; step += 1) {
-        frames.push({ transform: `translate(${x}px, ${y}px)` });
-        x += vx * 2.2;
-        y += vy * 2.2;
-        vy += 1.3;
-      }
-      frames.at(-1).opacity = 0.6;
-      drop.style.setProperty("left", `${box.left + box.width / 2}px`);
-      drop.style.setProperty("top", `${box.top + 4}px`);
-      drop.style.setProperty("--size", `${random(8, 22)}px`);
-      document.body.append(drop);
-      drop
-        .animate(frames, { duration: random(900, 1400), easing: "linear" })
-        .finished.then(() => drop.remove());
-    }
+    toss({
+      x: box.left + box.width / 2,
+      y: box.top + 4,
+      aim: -2.2,
+      spread: 1.1,
+      count: 3,
+      speed: 900,
+      size: 17,
+      piles: true,
+    });
   };
   const check = () => {
     const atBottom =
@@ -299,21 +259,21 @@ if (tube && tubeGlass && !calm) {
     const visible = getComputedStyle(tube).display !== "none";
     if (atBottom && visible && !spewing) {
       tube.classList.add("bursting");
-      puddle.classList.add("filling");
-      spewing = setInterval(gush, 60);
+      spewed = 0;
+      spewing = setInterval(gush, 45);
     } else if ((!atBottom || !visible) && spewing) {
       clearInterval(spewing);
       spewing = null;
       tube.classList.remove("bursting");
-      puddle.classList.remove("filling");
+      sweep();
     }
   };
   window.addEventListener("scroll", check, { passive: true });
   window.addEventListener("resize", check);
 }
 
-// 3D tilt and moving shine on the desktop of widgets. It follows the pointer anywhere on the
-// page: the tilt leans toward wherever the pointer is relative to the desktop.
+// 3D tilt on the widgets. It follows the pointer anywhere on the page: the tilt leans toward
+// wherever the pointer is relative to them.
 const desktop = document.querySelector(".desktop");
 if (desktop && fancy) {
   let frame = 0;
@@ -328,10 +288,8 @@ if (desktop && fancy) {
       const y = clamp(
         (clientY - (box.top + box.height / 2)) / (window.innerHeight / 2),
       );
-      desktop.style.setProperty("--ry", `${x * 10}deg`);
-      desktop.style.setProperty("--rx", `${-y * 10}deg`);
-      desktop.style.setProperty("--sx", `${50 + x * 50}%`);
-      desktop.style.setProperty("--sy", `${50 + y * 50}%`);
+      desktop.style.setProperty("--ry", `${x * 9}deg`);
+      desktop.style.setProperty("--rx", `${-y * 9}deg`);
     });
   });
 }
@@ -410,30 +368,35 @@ if (track && views) {
 
 // Jelly letters: each letter boings when the pointer passes over it. Words stay
 // unbroken; the element keeps its text as an aria-label and the spans are hidden.
-// Panel titles come from the generator, so they are matched by class as well.
-for (const jelly of document.querySelectorAll("[data-jelly], .panel h3")) {
-  const text = jelly.textContent.trim();
-  jelly.setAttribute("aria-label", text);
+// An <em> inside keeps its italics.
+const letters = (text) => {
+  const word = document.createElement("span");
+  word.className = "word";
+  for (const letter of text) {
+    const span = document.createElement("span");
+    span.className = "ch";
+    span.textContent = letter;
+    span.addEventListener("pointerenter", () => {
+      if (!calm) span.classList.add("boing");
+    });
+    span.addEventListener("animationend", () => span.classList.remove("boing"));
+    word.append(span);
+  }
+  return word;
+};
+for (const jelly of document.querySelectorAll("[data-jelly]")) {
+  const shell = document.createElement("span");
+  shell.setAttribute("aria-hidden", "true");
+  for (const node of jelly.childNodes) {
+    const home = node.nodeName === "EM" ? document.createElement("em") : shell;
+    for (const part of node.textContent.split(/(\s+)/))
+      if (part) home.append(part.trim() ? letters(part) : " ");
+    if (home !== shell) shell.append(home);
+  }
+  jelly.setAttribute(
+    "aria-label",
+    jelly.textContent.trim().replace(/\s+/g, " "),
+  );
   jelly.classList.add("jelly");
-  jelly.textContent = "";
-  text.split(/\s+/).forEach((word, index) => {
-    if (index > 0) jelly.append(" ");
-    const wordSpan = document.createElement("span");
-    wordSpan.setAttribute("aria-hidden", "true");
-    wordSpan.className = "word";
-    for (const letter of word) {
-      const span = document.createElement("span");
-      span.className = "ch";
-      span.textContent = letter;
-      span.addEventListener("pointerenter", () => {
-        if (calm) return;
-        span.classList.add("boing");
-      });
-      span.addEventListener("animationend", () =>
-        span.classList.remove("boing"),
-      );
-      wordSpan.append(span);
-    }
-    jelly.append(wordSpan);
-  });
+  jelly.replaceChildren(shell);
 }

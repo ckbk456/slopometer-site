@@ -14,16 +14,16 @@
     "generate:check": "node tools/generate/build.mjs --check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "html-validate index.html 404.html && node --check src/main.js && node --check src/theme.js",
+    "lint": "html-validate index.html 404.html && node --check src/main.js && node --check src/theme.js && node --check src/wallpaper.js && node --check src/tiles.js",
     "check": "npm run format:check && npm run generate:check && npm run lint && npm run build"
-  },
-  "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "5.3.0",
-    "@fontsource-variable/fredoka": "5.3.0"
   },
   "devDependencies": {
     "html-validate": "11.16.0",
     "prettier": "3.9.9",
     "vite": "8.3.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource/instrument-serif": "6.0.0"
   }
 }

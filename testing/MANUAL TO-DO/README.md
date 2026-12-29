@@ -12,24 +12,31 @@ does not cover any of these.
 
 ## Page
 
-- [ ] Effects in Safari, Chrome and Firefox: cursor blob, liquid title (theme-colored fill
-      inside the outline), sparkle tagline, jelly letters, download button lean and splat,
-      desktop tilt, theme picker, chart track drag (smooth glide, starts
-      centered, resumes where it stopped; mouse, touch, trackpad, arrow keys when focused),
-      install reveal.
-- [ ] Gauge: 42 at load; taps add 1–3 and stop on 67 and 69; past 69 it shakes, bulges,
-      warps and glows; it bursts at 420; the runaway number keeps going without freezing the
-      page. Check the warp filter in Safari.
-- [ ] Slop-o-meter tube fills with scroll and bursts into a puddle at the bottom (1100 px
-      and wider).
+- [ ] Wallpaper in Safari, Chrome and Firefox: the cloth drifts, slides with scroll, wobbles
+      after the pointer and changes colors with the theme; scrolling stays smooth and the fan
+      quiet on a laptop; no seams or banding.
+- [ ] Glass in Safari, Chrome and Firefox: widgets, chart panels, steps and menu are dark,
+      see-through and rounded, with no square corners or flicker while tilting or dragging.
+- [ ] Other effects in the same browsers: liquid title (surface follows the gauge), jelly
+      letters, download button lean and tiles, marquee waves, widget tilt, theme picker (ring
+      and check), chart track drag (smooth glide, starts centered, resumes where it stopped;
+      mouse, touch, trackpad, arrow keys when focused), install reveal.
+- [ ] Gauge: 42 at load; taps add 1–3 and stop on 67 and 69; 69 fires two poppers and fills
+      the title; past 69 it shakes, bulges, warps, spits tiles and the wallpaper rushes; it
+      bursts at 420; the runaway number keeps going without freezing the page. Check the warp
+      filter on glass in Safari.
+- [ ] Slop-o-meter tube fills with scroll, sprays tiles that pile up at the bottom, and
+      scrolling up sweeps them away (1100 px and wider).
 - [ ] Layout at 2000, 1440, 1050, 768 and 390 px: centered within about 1240 px, no
       horizontal scroll at 390 px (the burst number is allowed to overflow on purpose).
 - [ ] Slop Electric is the default on a first visit (no Slop Green preset), every color
-      preset recolors the page with readable text, and the choice survives a reload.
+      preset recolors the page with readable text over every part of the cloth, and the choice
+      survives a reload.
 - [ ] App pictures match the released app side by side (widgets, charts, quota card, menu
       bar), look sharp on a Retina display, and change with every theme preset.
-- [ ] Reduced motion turns every animation off; touch devices get no cursor effects; the page
-      stays readable with JavaScript disabled.
+- [ ] Reduced motion turns every animation off and leaves a still wallpaper; reduced
+      transparency gives plain dark panes; touch devices get no cursor effects; the page stays
+      readable with JavaScript disabled.
 - [ ] Keyboard: skip link, focus rings, theme picker arrow keys, chart track keys.
 
 ## Every deployment

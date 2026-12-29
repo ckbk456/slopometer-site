@@ -1,36 +1,43 @@
-@import "@fontsource-variable/fredoka";
-@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 
+/* The home page's look without its scripts: a still, soft wallpaper in Slop Electric. */
 body {
   display: grid;
   place-items: center;
   min-height: 100svh;
   margin: 0;
   padding: 24px;
-  background: #e6f0d2;
-  color: #2a1636;
+  box-sizing: border-box;
+  color-scheme: dark;
+  background:
+    radial-gradient(80% 70% at 90% 0%, #2563c9, transparent),
+    radial-gradient(70% 80% at 5% 100%, #3a30b4, transparent), #151432;
+  color: #fff;
   font:
-    20px/1.5 "Bricolage Grotesque Variable",
+    18px/1.5 "Inter Variable",
     system-ui,
     sans-serif;
   text-align: center;
 }
 .code {
   margin: 0;
-  font:
-    700 clamp(96px, 22vw, 200px) / 1 "Fredoka Variable",
-    system-ui,
-    sans-serif;
-  color: #3730a3;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(120px, 28vw, 280px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
 }
 h1 {
-  margin: 8px 0 24px;
-  font:
-    600 clamp(28px, 5vw, 44px) / 1.1 "Fredoka Variable",
-    system-ui,
-    sans-serif;
+  margin: 12px 0 28px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(32px, 5vw, 56px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.1;
 }
 a {
-  color: #3730a3;
-  font-weight: 700;
+  color: #fff;
+  font-weight: 600;
+  text-underline-offset: 4px;
 }
