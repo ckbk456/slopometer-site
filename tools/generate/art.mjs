@@ -7,8 +7,8 @@ const shot = (name, width, height, alt, extra = "") =>
   `<img data-shot="${name}" src="/shots/${DEFAULT_PRESET}/${name}.webp" width="${width}" height="${height}" alt="${alt}" draggable="false"${extra}>`;
 
 export const widgets = `
-<div class="widget widget-medium">${shot("widget-medium", 364, 170, "Medium widget: 69 PRs opened today and the last 7 days as numbered tiles")}</div>
-<div class="widget widget-small">${shot("widget-small", 170, 170, "Small widget: 67 of 69 PRs merged today")}</div>
+<div class="widget widget-medium">${shot("widget-medium", 364, 170, "Medium widget: 42 contributions today and the last 7 days as numbered tiles")}</div>
+<div class="widget widget-small">${shot("widget-small", 170, 170, "Small widget: 42 of 69 contributions today")}</div>
 <div class="widget widget-large">${shot("widget-large", 364, 382, "Large widget: 42 contributions today and a five-week calendar")}</div>`;
 
 const CHART = [460, 264];
@@ -23,11 +23,11 @@ export const panels = [
     "Line chart with moving average",
   ],
   [
-    "Daily slop quota",
-    "Set a daily PR goal.",
+    "Daily slop target",
+    "Set a daily contribution target.",
     "quota",
-    [460, 159],
-    "Daily PR quota, 67 of 69",
+    [460, 132],
+    "Daily target, 42 of 69 contributions",
   ],
   [
     "Menu bar",

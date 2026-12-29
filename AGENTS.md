@@ -27,7 +27,7 @@ effects. Key rules:
   detection, ranking or grading.
 - Visible copy is end-user facing only; no developer notes. Illustrations carry no
   sample-data labels, visible or accessible (owner's decision); their numbers stay obviously
-  silly (42 today, 67 of 69 PRs) so they never read as anyone's real activity.
+  silly (42 contributions today, of a goal of 69) so they never read as anyone's real activity.
 - Pictures of the app are renders of its real SwiftUI views (`tools/capture`), never
   redrawn by hand; recapture them when the app's views change. Theme presets mirror the app's `ThemePreset.swift`.
 - Product facts (requirements, data sources, token storage) come from the app repository's

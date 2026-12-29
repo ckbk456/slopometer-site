@@ -115,8 +115,8 @@ private func captureAll(to folder: URL) throws {
     let calendar = Sample.widget(
         .large, .today, .contributions, Sample.contributions,
         days: WidgetSettings.calendarDays(through: Sample.today, firstWeekday: 1))
-    let strip = Sample.widget(.medium, .today, .prsOpened, Sample.opened, days: 7)
-    let small = Sample.widget(.small, .quota, .prsMerged, [67], days: 0)
+    let strip = Sample.widget(.medium, .today, .contributions, Sample.contributions, days: 7)
+    let small = Sample.widget(.small, .quota, .contributions, Sample.contributions, days: 0)
     // Just wide enough for the grid's legend to stay on one line.
     let chart = CGSize(width: 460, height: 264)
 
@@ -149,7 +149,7 @@ private func captureAll(to folder: URL) throws {
                 .frame(width: chart.width, height: chart.height))
         }
         try captureHosted(
-            QuotaCard(quota: Sample.quota, metric: .prsMerged).frame(width: chart.width),
+            QuotaCard(quota: Sample.quota, metric: .contributions).frame(width: chart.width),
             preset: preset, to: output.appendingPathComponent("quota.png"))
 
         let model = AppModel()
