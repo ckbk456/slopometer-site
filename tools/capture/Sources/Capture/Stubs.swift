@@ -15,7 +15,7 @@ final class AppModel {
     var isSyncing: Bool { false }
     var syncStage: SyncStage? { nil }
     var widgetProblem: String? { nil }
-    var connectionLabel: String { "Fine-grained token" }
+    var connectionLabel: String { ConnectionLabel.describe(fineGrained: 0, classic: 0) }
     var refreshLabel: String { "Refresh Now" }
     var menuBarTitle: String { snapshot.todayCount.map(String.init) ?? "–" }
     var menuBarDescription: String { menuBarTitle }

@@ -75,11 +75,15 @@ effects need a fine pointer.
 - Visible copy is for end users only: no "Sample data" or "drag to scroll" captions, and
   no sample-data wording in accessible names either (owner's decision, 19 October 2026).
   Illustrations are named for what they show.
-- Sample numbers are deliberately silly (42 today, 67 of 69 PRs).
+- Contributions come first; PRs are named only as part of what GitHub counts or as the
+  optional token extra. Never call the count "commits": it also covers PRs, issues, reviews
+  and more (owner's decision, 29 December 2026).
+- Sample numbers are deliberately silly (42 contributions today, of a goal of 69).
 - Facts come from the app's SPEC: macOS 14 or later; free and MIT-licensed; username-only
-  reads the public profile calendar, which is not an official API and can break; a
-  fine-grained read-only token adds PRs, private repos, repository filters and the daily
-  quota, one token per organization, kept in Keychain. The page makes no network claim:
+  reads the public profile calendar, which is not an official API and can break, and has a
+  daily contribution goal; private contributions count only if the profile shows them; a
+  fine-grained read-only token adds PR counts, PR goals and repository filters, private
+  repositories included, one token per organization, kept in Keychain. The page makes no network claim:
   the app also checks `updates.infinitex.vn` for updates, so "talks only to GitHub" would
   be false.
 - Display text, numbers and illustrations are `user-select: none`.
@@ -90,7 +94,7 @@ The tray's widgets and the five chart panels are renders of the app's own SwiftU
 redrawings (owner's decision, 23 December 2026). `tools/capture/capture.sh` exports the app's
 source at a release tag, compiles its view files with a small harness on a Mac, and writes one
 set of 2x PNGs per theme preset; `tools/capture/webp.py` turns them into
-`public/shots/<preset>/*.webp`. Current set: app 1.0.6, light appearance.
+`public/shots/<preset>/*.webp`. Current set: app 1.1.0, light appearance.
 
 | Picture                             | App view                                                                |
 | ----------------------------------- | ----------------------------------------------------------------------- |
@@ -102,8 +106,8 @@ set of 2x PNGs per theme preset; `tools/capture/webp.py` turns them into
 - All pictures share one sample history (`tools/capture/Sources/Capture/Sample.swift`) ending on
   a Thursday with 42. Sample data goes in through stubs, so capturing never reads the installed
   app's settings, Keychain or cache.
-- Liquid Glass can't be drawn offscreen, so the quota card and menu panel show the app's
-  macOS 14 and 15 look.
+- Liquid Glass can't be drawn offscreen, so the widgets, quota card and menu panel show the
+  app's macOS 14 and 15 look.
 - The page adds only what macOS adds around a widget: rounded corners, a soft shadow and a
   wallpaper, here in the theme's colors. The ink frame is the page's.
 - Recapture when a release changes these views or the presets (see [commands](commands.md)).

@@ -7,7 +7,7 @@
     <title>Slopometer — Your daily slop, quantified.</title>
     <meta
       name="description"
-      content="Slopometer is a free Mac menu-bar app and desktop widget that shows one GitHub account's contributions and pull requests. Your daily slop, quantified."
+      content="Slopometer is a free Mac menu-bar app and desktop widget that counts your GitHub contributions. No sign-in, just a username. Your daily slop, quantified."
     />
     <link rel="canonical" href="https://slopometer.infinitex.vn/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -170,13 +170,13 @@
       <div class="marquee" aria-hidden="true">
         <div class="marquee-row">
           <p>
-            <span>contributions</span><span>PRs opened</span
-            ><span>PRs merged</span><span>7-day average</span
+            <span>contributions</span><span>commits</span><span>PRs</span
+            ><span>reviews</span><span>7-day average</span
             ><span>30-day average</span><span>daily slop quota</span>
           </p>
           <p>
-            <span>contributions</span><span>PRs opened</span
-            ><span>PRs merged</span><span>7-day average</span
+            <span>contributions</span><span>commits</span><span>PRs</span
+            ><span>reviews</span><span>7-day average</span
             ><span>30-day average</span><span>daily slop quota</span>
           </p>
         </div>
@@ -212,7 +212,7 @@
                 src="/shots/electric/widget-medium.webp"
                 width="364"
                 height="170"
-                alt="Medium widget: 69 PRs opened today and the last 7 days as numbered tiles"
+                alt="Medium widget: 42 contributions today and the last 7 days as numbered tiles"
                 draggable="false"
               />
             </div>
@@ -222,7 +222,7 @@
                 src="/shots/electric/widget-small.webp"
                 width="170"
                 height="170"
-                alt="Small widget: 67 of 69 PRs merged today"
+                alt="Small widget: 42 of 69 contributions today"
                 draggable="false"
               />
             </div>
@@ -297,14 +297,14 @@
                 data-shot="quota"
                 src="/shots/electric/quota.webp"
                 width="460"
-                height="159"
-                alt="Daily PR quota, 67 of 69"
+                height="132"
+                alt="Daily quota, 42 of 69 contributions"
                 draggable="false"
                 loading="lazy"
               />
             </div>
             <h3 data-jelly>Daily slop quota</h3>
-            <p>Set a daily PR goal.</p>
+            <p>Set a daily contribution goal.</p>
           </li>
           <li class="panel">
             <div class="panel-art panel-menu">
@@ -352,18 +352,18 @@
             <h3>Username only</h3>
             <p class="price">Free, no sign-in</p>
             <p>
-              Your public contribution calendar, read from your GitHub profile
-              page. It's not an official API, so it can break if GitHub changes
-              it.
+              Your contributions and a daily goal, read from your public GitHub
+              profile page. Private ones count if your profile shows them. It's
+              not an official API, so it can break if GitHub changes it.
             </p>
           </article>
           <article class="menu-item">
             <h3>With a read-only token</h3>
             <p class="price">Still free</p>
             <p>
-              A fine-grained, read-only token adds PRs, private repos,
-              repository filters and a daily quota. Add one per organization.
-              Kept in Keychain.
+              Optional. A fine-grained, read-only token adds PR counts, PR goals
+              and repository filters, private repos included. Add one per
+              organization. Kept in Keychain.
             </p>
           </article>
           <p class="menu-foot">No account, no tracking.</p>

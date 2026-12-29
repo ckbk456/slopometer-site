@@ -24,7 +24,6 @@ enum Sample {
         days[95] = 42
         return days
     }()
-    static let opened = [14, 5, 2, 20, 28, 25, 69]
 
     static func points(_ counts: [Int], last length: Int, average window: Int = 0)
         -> [DashboardSnapshot.Point]
@@ -43,8 +42,9 @@ enum Sample {
     }
 
     static let quota = DashboardSnapshot.Quota(
-        headline: "Daily slop quota: 67 / 69 \(Metric.prsMerged.unit)", count: 67, target: 69,
-        unit: Metric.prsMerged.unit, scopeLabel: Goal.scopeLabel(for: []), isReached: false,
+        headline: "Daily slop quota: 42 / 69 \(Metric.contributions.unit)", count: 42, target: 69,
+        unit: Metric.contributions.unit,
+        scopeLabel: "\(CalendarSource.profilePage.label), account-wide", isReached: false,
         coverageComplete: true, evidence: [])
 
     static func widget(
@@ -61,7 +61,7 @@ enum Sample {
         synced: Date = synced
     ) -> DashboardSnapshot {
         .init(
-            generatedAt: synced, login: "slopenjoyer", tier: .token, metric: .contributions,
+            generatedAt: synced, login: "slopenjoyer", tier: .usernameOnly, metric: .contributions,
             chartStyle: .grid, rangeDays: 90, averageWindow: 7, sourceLabel: "",
             scopeLabel: "Account-wide", points: points(contributions, last: 90),
             widgets: widgets, todayCount: contributions.last, quota: quota,
