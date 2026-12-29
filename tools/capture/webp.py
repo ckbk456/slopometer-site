@@ -1,5 +1,4 @@
-"""Turns capture.sh's PNGs into the WebPs the site serves: lossless, except the menu bar
-scene, whose wallpaper gradient would be five times larger that way.
+"""Turns capture.sh's see-through PNGs into the lossless WebPs the site serves.
 
 uv run --with pillow python tools/capture/webp.py <captured folder>
 """
@@ -17,8 +16,7 @@ target = Path(__file__).resolve().parents[2] / "public" / "shots"
 def convert(png: Path) -> int:
     out = (target / png.relative_to(source)).with_suffix(".webp")
     out.parent.mkdir(parents=True, exist_ok=True)
-    lossless = png.stem != "menu"
-    Image.open(png).save(out, lossless=lossless, quality=100 if lossless else 92, method=4)
+    Image.open(png).save(out, lossless=True, quality=100, method=6)
     return out.stat().st_size
 
 

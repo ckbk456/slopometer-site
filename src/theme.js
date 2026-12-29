@@ -1,17 +1,16 @@
 import "./theme.css";
 
 // Color presets mirrored from the Slopometer app (Sources/SlopometerCore/ThemePreset.swift,
-// light appearance only) and the color math from SlopTheme.swift (WCAG contrast, OKLab
-// mixing, `readable`). The chosen preset sets six CSS variables on <html>; the rest of the
-// page reads them. Everything above the DOM section is pure so it can be tested in Node.
+// dark appearance only) and the color math from SlopTheme.swift (WCAG contrast, OKLab
+// mixing, `readable`). The chosen preset sets the CSS variables listed at `deriveTheme` on
+// <html>; the rest of the page reads them. Everything above the DOM section is pure so it can
+// be tested in Node.
 
-const PAPER = "#fbfdf5";
-const INK = "#2a1636";
 const STORAGE_KEY = "slopometer-theme";
 
 // --- sRGB, WCAG contrast, OKLab -------------------------------------------------------
 
-const hexToRgb = (hex) => {
+export const hexToRgb = (hex) => {
   const value = parseInt(hex.replace("#", ""), 16);
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255].map(
     (c) => c / 255,
@@ -30,7 +29,8 @@ export const rgbToHex = (rgb) =>
     )
     .join("");
 
-const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+export const linear = (c) =>
+  c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 const gamma = (c) => {
   const v = clamp01(c);
   return v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
@@ -74,9 +74,6 @@ const oklabToLinear = ([L, A, B]) => {
 
 const fromOklab = (lab) => oklabToLinear(lab).map(gamma);
 
-const inGamut = (lab) =>
-  oklabToLinear(lab).every((c) => c >= -1e-4 && c <= 1 + 1e-4);
-
 /** `ThemeColor.mixed(with:by:)`: `t` of the way from `a` to `b` in OKLab. */
 const mix = (a, b, t) => {
   if (t <= 0) return a;
@@ -102,61 +99,23 @@ const readable = (color, background, ratio) => {
   return mix(color, target, high);
 };
 
-/**
- * Like `readable`, but brightens a color for dark backgrounds while keeping its hue and as
- * much chroma as the sRGB gamut allows, so the bright accent stays vivid instead of washing
- * out toward white. Falls back to `readable` toward white if that still is not enough.
- */
-const brightened = (color, backgrounds, ratio) => {
-  const passes = (rgb) =>
-    backgrounds.every((bg) => contrastRgb(rgb, bg) >= ratio);
-  if (passes(color)) return color;
-  const [L, A, B] = toOklab(color);
-  const atLightness = (l) => {
-    // Largest chroma scale (<= 1) that stays in gamut at this lightness.
-    let [lo, hi] = [0, 1];
-    if (inGamut([l, A, B])) return fromOklab([l, A, B]);
-    for (let i = 0; i < 20; i += 1) {
-      const k = (lo + hi) / 2;
-      if (inGamut([l, A * k, B * k])) lo = k;
-      else hi = k;
-    }
-    return fromOklab([l, A * lo, B * lo]);
-  };
-  if (!passes(atLightness(1))) {
-    return backgrounds.reduce((c, bg) => readable(c, bg, ratio), color);
-  }
-  let [lo, hi] = [L, 1];
-  for (let i = 0; i < 24; i += 1) {
-    const middle = (lo + hi) / 2;
-    if (passes(atLightness(middle))) hi = middle;
-    else lo = middle;
-  }
-  return atLightness(hi);
-};
-
-const chroma = (rgb) => {
-  const [, a, b] = toOklab(rgb);
-  return Math.hypot(a, b);
-};
-
-// --- Presets: names, order, and light gradients exactly as in the app ------------------
+// --- Presets: names, order, and dark gradients exactly as in the app ------------------
 
 export const PRESETS = [
   {
     id: "electric",
     name: "Slop Electric",
-    gradient: ["#93c5fd", "#3b82f6", "#4f46e5", "#3730a3"],
+    gradient: ["#312e81", "#4338ca", "#3b82f6", "#7dd3fc"],
   },
   {
     id: "github",
     name: "GitHub",
-    gradient: ["#9be9a8", "#40c463", "#30a14e", "#216e39"],
+    gradient: ["#0e4429", "#006d32", "#26a641", "#39d353"],
   },
   {
     id: "vibe-coded",
     name: "Vibe Coded",
-    gradient: ["#c4b5fd", "#a855f7", "#d946ef", "#db2777"],
+    gradient: ["#4c1d95", "#7c3aed", "#c026d3", "#f472b6"],
   },
   {
     id: "rainbow",
@@ -175,35 +134,35 @@ export const PRESETS = [
   {
     id: "sunset",
     name: "Sunset",
-    gradient: ["#ffd166", "#f4845f", "#e0457b", "#9d2b6b"],
+    gradient: ["#6b2149", "#c23a6b", "#f4845f", "#ffd166"],
   },
   {
     id: "ocean",
     name: "Ocean",
-    gradient: ["#99e2e0", "#2ea8c9", "#1f6fb5", "#1b3f8b"],
+    gradient: ["#0f3b5f", "#1f6fb5", "#2ea8c9", "#7fdbda"],
   },
   {
     id: "halloween",
     name: "Halloween",
-    gradient: ["#ffee4a", "#ffc501", "#fe9600", "#631c03"],
+    gradient: ["#631c03", "#bd561d", "#fa7a18", "#fddf68"],
   },
   {
     id: "mono",
     name: "Mono",
     colorblindSafe: true,
-    gradient: ["#c4c4c4", "#8e8e8e", "#5a5a5a", "#2b2b2b"],
+    gradient: ["#3a3a3a", "#6b6b6b", "#a0a0a0", "#e0e0e0"],
   },
   {
     id: "viridis",
     name: "Viridis",
     colorblindSafe: true,
-    gradient: ["#fde725", "#35b779", "#31688e", "#440154"],
+    gradient: ["#440154", "#31688e", "#35b779", "#fde725"],
   },
   {
     id: "cividis",
     name: "Cividis",
     colorblindSafe: true,
-    gradient: ["#ffea46", "#a69d75", "#575c6d", "#00204d"],
+    gradient: ["#00204d", "#575c6d", "#a69d75", "#ffea46"],
   },
 ];
 
@@ -222,58 +181,44 @@ export const levelColors = (preset) => {
   return [0, 1, 2, 3].map((i) => rgbToHex(colorAt(gradient, i / 3)));
 };
 
+/** Near black, with a whisper of violet: what the cloth sinks into. */
+const NIGHT = hexToRgb("#0b0914");
+
 /**
- * The six page variables for a preset:
- * --l1..--l4 the app's level fills; --l0 a light neutral leaning toward --l1's hue;
- * --slop the app's accent default (gradient color with the most contrast on the background)
- * made readable for paper text at 4.5:1; --goo the most vivid gradient color brightened to
- * 3:1 on both --slop and ink.
+ * The page variables for a preset:
+ * --l1..--l4 the app's level fills, and --on1..--on4 the color of a number on each, black or
+ * white as in the app; --goo the brightest level, made readable as small text on dark glass;
+ * --night a near black in the theme's darkest color, for solid surfaces.
  */
 export const deriveTheme = (preset) => {
-  const paper = hexToRgb(PAPER);
-  const ink = hexToRgb(INK);
   const levels = levelColors(preset);
-  const gradient = preset.gradient.map(hexToRgb);
-
-  // Empty day: a light neutral with a whisper of --l1's hue (#dfe8cf-like for green). When
-  // --l1 is itself very light (the yellow starts of Halloween, Viridis, Cividis) the tint
-  // drops so the empty tile stays gray and level 1 still reads by its color.
-  const [L1, a1, b1] = toOklab(hexToRgb(levels[0]));
-  const c1 = Math.hypot(a1, b1);
-  const lightLevel = Math.min(Math.max((0.95 - L1) / 0.12, 0.25), 1);
-  const tint = c1 > 1e-4 ? (Math.min(0.034, c1 * 0.6) * lightLevel) / c1 : 0;
-  const l0 = fromOklab([0.918, a1 * tint, b1 * tint]);
-
-  const strongest = gradient.reduce((best, c) =>
-    contrastRgb(c, paper) > contrastRgb(best, paper) ? c : best,
-  );
-  const accent = preset.accent ? hexToRgb(preset.accent) : strongest;
-  // A hair above 4.5 so rounding to hex never drops below it.
-  const slop = readable(accent, paper, 4.6);
-
-  // Brighten every gradient color and keep the one that stays most colorful; for a gray
-  // gradient (Mono) keep the lightest.
-  const candidates = gradient.map((c) => brightened(c, [slop, ink], 3.1));
-  const gray = candidates.every((c) => chroma(c) < 0.03);
-  const score = (c) => (gray ? toOklab(c)[0] : chroma(c));
-  const goo = preset.goo
-    ? hexToRgb(preset.goo)
-    : candidates.reduce((best, c) => (score(c) > score(best) ? c : best));
-
+  // Not simply the first and the last: Rainbow is brightest at its yellow.
+  const stops = preset.gradient
+    .map(hexToRgb)
+    .sort((a, b) => luminance(a) - luminance(b));
+  const night = mix(NIGHT, stops[0], 0.28);
   return {
-    "--l0": rgbToHex(l0),
-    "--l1": levels[0],
-    "--l2": levels[1],
-    "--l3": levels[2],
-    "--l4": levels[3],
-    "--slop": rgbToHex(slop),
-    "--goo": rgbToHex(goo),
+    ...Object.fromEntries(
+      levels.flatMap((color, i) => [
+        [`--l${i + 1}`, color],
+        [
+          `--on${i + 1}`,
+          prefersLightText(hexToRgb(color)) ? "#ffffff" : "#000000",
+        ],
+      ]),
+    ),
+    "--goo": rgbToHex(readable(stops.at(-1), night, 7)),
+    "--night": rgbToHex(night),
   };
 };
 
 // --- DOM ------------------------------------------------------------------------------
 
 const presetById = (id) => PRESETS.find((p) => p.id === id);
+let current = presetById(DEFAULT_PRESET);
+
+/** The chosen preset's gradient, dark to bright. */
+export const themeGradient = () => current.gradient;
 
 const readStored = () => {
   try {
@@ -332,7 +277,7 @@ const buildPicker = (container, current, onPick) => {
   const buttons = PRESETS.map((preset) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "theme-swatch";
+    button.className = "theme-swatch glass";
     button.dataset.preset = preset.id;
     button.setAttribute("role", "radio");
     const safe = preset.colorblindSafe ? ", colorblind-safe" : "";
@@ -359,6 +304,11 @@ const buildPicker = (container, current, onPick) => {
     name.textContent = preset.name;
 
     button.append(strip, name);
+    // The chosen one gets the ring and check of a day that reached its target.
+    const check = document.createElement("span");
+    check.className = "theme-swatch-check";
+    check.setAttribute("aria-hidden", "true");
+    button.append(check);
     if (preset.colorblindSafe) {
       const badge = document.createElement("span");
       badge.className = "theme-swatch-badge";
@@ -411,7 +361,7 @@ const buildPicker = (container, current, onPick) => {
 
 if (typeof document !== "undefined") {
   const root = document.documentElement;
-  let current = presetById(readStored()) ?? presetById(DEFAULT_PRESET);
+  current = presetById(readStored()) ?? current;
   // Apply before enabling the transition so a saved preset does not animate in on load.
   if (current.id !== DEFAULT_PRESET) applyTheme(root, current);
   showShots(root, current.id);

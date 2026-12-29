@@ -1,5 +1,5 @@
 #!/bin/sh
-# Renders the site's widget and chart pictures from the app's own SwiftUI views.
+# Renders the site's see-through widget and chart pictures from the app's own SwiftUI views.
 # Needs a Mac with the Xcode the app builds with.
 #   tools/capture/capture.sh <app checkout> <release tag> <output folder>
 # The app's source is exported from the tag into a scratch folder; nothing is installed,
@@ -27,8 +27,15 @@ cp "$scratch"/app/Shared/*.swift "$scratch/app/App/MenuPanel.swift" \
   "$scratch/app/App/Glass.swift" "$views/"
 
 # Liquid Glass is drawn by the window server, so it is blank offscreen. Turning off the
-# compiler check picks the app's own macOS 14 and 15 look instead.
+# compiler check picks the app's macOS 14 and 15 code instead, and the edits below take out the
+# backgrounds that code draws: the page puts its own glass behind these see-through pictures.
 sed -i '' 's/#if compiler(>=6.2)/#if compiler(>=99)/' "$views/Glass.swift" "$views/MenuPanel.swift"
+sed -i '' -e 's/content.buttonStyle(.bordered)/content.buttonStyle(PanelButton())/' \
+  -e 's/Color(nsColor: .windowBackgroundColor).opacity(0.82)/Color.clear/' "$views/MenuPanel.swift"
+sed -i '' 's/background(.quaternary.opacity(0.5), in: shape)/self/' "$views/Glass.swift"
+# On the desktop, macOS sets the numbers on the tiles a little lighter than an offscreen render.
+sed -i '' 's/.font(.system(textStyle, design: .rounded, weight: .semibold))/.font(.system(textStyle, design: .rounded, weight: .medium))/' \
+  "$views/WidgetContent.swift"
 
 # Views the app keeps private to a file, copied out whole.
 extract() { # <file> <first line of the declaration>

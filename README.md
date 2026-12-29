@@ -31,4 +31,4 @@ are rendered from the app's source; see [docs/content-and-design.md](docs/conten
 
 Static HTML, CSS and a little browser JavaScript, built with Vite and served from
 Cloudflare Pages. No backend, analytics, cookies or third-party requests. Fonts
-(Fredoka and Bricolage Grotesque, SIL OFL) are bundled from Fontsource.
+(Instrument Serif and Inter, SIL OFL) are bundled from Fontsource.

@@ -1,35 +1,47 @@
-/* Slopometer product page: its own playful identity, separate from the Infinitex brand system.
+/* Slopometer product page: the look of the launch film. Drifting cloth in the theme's colors
+   fills the window (wallpaper.js), the app's views and everything to read sit on dark glass,
+   and headlines are set in Instrument Serif.
    Every effect is CSS or small local JS; all motion stops under prefers-reduced-motion. */
-@import "@fontsource-variable/bricolage-grotesque/standard.css";
-@import "@fontsource-variable/fredoka";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 :root {
-  --paper: #fbfdf5;
-  --ink: #2a1636;
+  /* Theme contract: src/theme.js overrides these from the app's presets. --l1..--l4 are the
+     activity levels and --on1..--on4 a number on each, --goo is the brightest one, readable as
+     small text on glass, and --night a near black for solid surfaces. */
+  --l1: #312e81;
+  --l2: #4338ca;
+  --l3: #3b82f6;
+  --l4: #7dd3fc;
+  --on1: #fff;
+  --on2: #fff;
+  --on3: #000;
+  --on4: #000;
+  --goo: #7dd3fc;
+  --night: #151333;
+  /* The needle of the app's icon. */
   --gum: #ff8fb1;
-  --muted: #5b4a66;
-  /* Theme contract: src/slopometer-theme.js overrides these six from the app's presets.
-     --l0 empty day, --l1..--l4 activity levels, --slop accent (dark enough for white
-     text), --goo bright accent (readable on --slop and --ink). */
-  --l0: #d4e6fb;
-  --l1: #93c5fd;
-  --l2: #3b82f6;
-  --l3: #4f46e5;
-  --l4: #3730a3;
-  --slop: #3730a3;
-  --goo: #488dff;
-  /* Page tints follow the theme. */
-  --pistachio: color-mix(in oklab, var(--l1) 22%, #fbfdf5);
-  /* Rounded, goopy display face for headings; Bricolage stays for body text. */
-  --display:
-    "Fredoka Variable", "Bricolage Grotesque Variable", system-ui, sans-serif;
-  /* Content is centered at this width; section backgrounds stay full-bleed. */
+  --text: rgb(255 255 255 / 0.94);
+  --soft: rgb(255 255 255 / 0.76);
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  /* Numbers look as they do in the app: SF Rounded where the browser has it. */
+  --numbers: ui-rounded, "Inter Variable", system-ui, sans-serif;
+  /* Words on the bare cloth carry the film's wide, soft shadow. */
+  --lift: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 28px rgb(0 0 0 / 0.55);
+  /* Content is centered at this width; the wallpaper is everywhere. */
   --wrap: 1240px;
   --gutter: max(clamp(20px, 5vw, 64px), calc((100% - var(--wrap)) / 2));
-  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  font-family: "Inter Variable", system-ui, sans-serif;
   font-synthesis: none;
-  color: var(--ink);
-  background: var(--pistachio);
+  color: var(--text);
+  color-scheme: dark;
+  background: var(--night);
+}
+@property --level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.61;
 }
 * {
   box-sizing: border-box;
@@ -39,7 +51,7 @@ html {
 }
 body.slop {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.55;
   overflow-x: clip;
 }
@@ -63,11 +75,11 @@ a {
 a:focus-visible,
 button:focus-visible,
 .track:focus-visible {
-  outline: 4px solid var(--gum);
-  outline-offset: 5px;
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.7);
 }
-/* Display text, numbers and illustrations aren't for selecting; selecting the
-   split jelly letters only paints broken pink blocks. */
+/* Display text, numbers and illustrations aren't for selecting. */
 h1,
 h2,
 h3,
@@ -83,22 +95,18 @@ h3,
   user-select: none;
 }
 ::selection {
-  background: var(--gum);
-  color: var(--ink);
-}
-/* The liquid title keeps its fill when selected; only a translucent tint shows. */
-.liquid::selection {
-  background: rgb(255 143 177 / 35%);
-  color: transparent;
+  background: var(--goo);
+  color: #000;
 }
 .skip-link {
   position: fixed;
   top: -100px;
   left: 16px;
-  z-index: 50;
+  z-index: 70;
   padding: 12px 16px;
-  background: var(--ink);
-  color: var(--paper);
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
 }
 .skip-link:focus {
   top: 12px;
@@ -108,64 +116,99 @@ h3,
   width: 0;
   height: 0;
 }
-/* Display type: Fredoka for every heading-like element. */
+
+/* The wallpaper. The gradient is there before the canvas draws, and stays if it can't. */
+body.slop::before,
+.wallpaper {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+body.slop::before {
+  background:
+    radial-gradient(
+      80% 60% at 85% 10%,
+      color-mix(in oklab, var(--l3) 55%, var(--night)),
+      transparent
+    ),
+    radial-gradient(
+      70% 70% at 10% 90%,
+      color-mix(in oklab, var(--l2) 60%, var(--night)),
+      transparent
+    ),
+    var(--night);
+}
+.wallpaper {
+  display: block;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.wallpaper.ready {
+  opacity: 1;
+}
+.tiles {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Dark glass, as macOS draws it behind desktop widgets: the wallpaper a quarter as bright but
+   three times as colorful, a light edge above and below, a dark one at the sides. The numbers
+   were measured from real screenshots for the film. */
+.glass {
+  position: relative;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.05);
+  -webkit-backdrop-filter: blur(1.5px) brightness(0.241) saturate(3.18);
+  backdrop-filter: blur(1.5px) brightness(0.241) saturate(3.18);
+  box-shadow:
+    inset 0 1px 0.5px -0.5px rgb(255 255 255 / 0.34),
+    inset 0 -1px 0.5px -0.5px rgb(255 255 255 / 0.22),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.07),
+    0 0 0 0.5px rgb(0 0 0 / 0.28),
+    0 18px 50px -18px rgb(0 0 0 / 0.5);
+}
+/* Where there is more to read, the glass is frosted. (Written out rather than with a variable,
+   which older versions of Safari ignore in this property.) */
+.menu-board,
+.install li,
+.panel-label,
+.theme-swatch,
+.tube-label,
+.slop-footer {
+  -webkit-backdrop-filter: blur(14px) brightness(0.241) saturate(3.18);
+  backdrop-filter: blur(14px) brightness(0.241) saturate(3.18);
+}
+
+/* Display type */
 h2,
-h3,
 .wordmark,
 .liquid,
 .tagline,
 .marquee span,
-.gauge figcaption strong,
-.step-n {
+.tube-label,
+.menu-item h3 {
   font-family: var(--display);
+  font-weight: 400;
 }
 h2 {
-  font-size: clamp(36px, 4.4vw, 60px);
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-h3 {
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: clamp(46px, 5.6vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  text-shadow: var(--lift);
 }
 section {
   position: relative;
-  padding: 72px var(--gutter);
-}
-
-/* Cursor blob: a slop-colored blob trailing the pointer, blurred behind everything.
-   The blur is a filter on the blob's own GPU layer (cheap), not a full-screen
-   backdrop-filter, and JS moves it with transform, never left/top. */
-.blob {
-  position: fixed;
-  z-index: -2;
-  top: 0;
-  left: 0;
-  width: 34vmax;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(to right, var(--goo), var(--gum));
-  opacity: 0;
-  margin: -17vmax 0 0 -17vmax;
-  filter: blur(9vmax);
-  will-change: transform;
-  animation: blob-spin 18s linear infinite;
-  transition: opacity 600ms;
-}
-.has-pointer .blob {
-  opacity: 0.55;
-}
-@keyframes blob-spin {
-  from {
-    rotate: 0deg;
-  }
-  50% {
-    scale: 1 1.4;
-  }
-  to {
-    rotate: 360deg;
-  }
+  padding: clamp(64px, 9vw, 128px) var(--gutter);
+  /* The patches of shade behind the words reach past the edge of a small window. */
+  overflow-x: clip;
 }
 
 /* Scroll-driven slop level: a labeled slop-o-meter tube on the right fills as the
@@ -179,63 +222,52 @@ section {
       display: flex;
       position: fixed;
       z-index: 30;
-      right: 16px;
+      right: 18px;
       top: 50%;
       translate: 0 -50%;
       align-items: flex-end;
-      gap: 6px;
+      gap: 8px;
       pointer-events: none;
     }
   }
   .tube-label {
     writing-mode: vertical-rl;
     rotate: 180deg;
-    padding: 12px 3px;
-    border: 3px solid var(--ink);
+    padding: 14px 4px;
     border-radius: 999px;
-    background: var(--paper);
-    font-family: var(--display);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-size: 19px;
+    font-style: italic;
     line-height: 1;
-    color: var(--slop);
   }
   .tube-glass {
-    position: relative;
-    width: 28px;
-    height: min(52vh, 480px);
-    border: 3px solid var(--ink);
-    border-radius: 8px 8px 999px 999px;
-    background: var(--paper);
+    width: 20px;
+    height: min(46vh, 420px);
+    border-radius: 6px 6px 999px 999px;
     overflow: hidden;
-    box-shadow: 4px 4px 0 var(--ink);
   }
   .tube-glass::after {
     /* Tick marks over the slop. */
     content: "";
     position: absolute;
     inset: 0 auto 0 0;
-    width: 10px;
+    width: 7px;
     background: repeating-linear-gradient(
       to top,
-      transparent 0 calc(10% - 3px),
-      var(--ink) calc(10% - 3px) 10%
+      transparent 0 calc(10% - 1.5px),
+      rgb(255 255 255 / 0.55) calc(10% - 1.5px) 10%
     );
-    opacity: 0.55;
   }
   .tube-fill {
     position: absolute;
     inset: 0;
-    background: linear-gradient(var(--goo), var(--slop));
+    background: linear-gradient(var(--l4), var(--l3), var(--l2));
     transform-origin: bottom;
     animation: tube-fill linear both;
     animation-timeline: scroll(root);
   }
 }
-/* Bottom of the page: the cap blows and the tube shakes while JS sprays drops. */
+/* Bottom of the page: the cap blows and the tube shakes while JS sprays tiles. */
 .slop-tube.bursting .tube-glass {
-  border-top-color: transparent;
   animation: tube-rattle 120ms linear infinite;
 }
 .slop-tube.bursting .tube-label {
@@ -253,41 +285,6 @@ section {
     rotate: 1.5deg;
   }
 }
-.spew {
-  position: fixed;
-  z-index: 31;
-  width: var(--size);
-  aspect-ratio: 1;
-  border-radius: 50% 45% 55% 40%;
-  background: var(--slop);
-  pointer-events: none;
-  translate: -50% -50%;
-}
-.spew:nth-of-type(odd) {
-  background: var(--goo);
-}
-.slop-puddle {
-  position: fixed;
-  z-index: 29;
-  right: -40px;
-  bottom: -30px;
-  width: 520px;
-  height: 120px;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 70% 60%,
-    var(--slop) 40%,
-    color-mix(in oklab, var(--slop) 70%, transparent) 70%,
-    transparent 72%
-  );
-  scale: 0 0.2;
-  transform-origin: 80% 100%;
-  transition: scale 2.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  pointer-events: none;
-}
-.slop-puddle.filling {
-  scale: 1;
-}
 @keyframes tube-fill {
   from {
     scale: 1 0;
@@ -297,43 +294,51 @@ section {
   }
 }
 
-/* Navigation */
+/* Navigation: like the Mac's menu bar, it has no edge; the wallpaper just gets darker and
+   softer behind it. */
 .slop-nav {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 24px;
   padding: 12px var(--gutter);
-  background: color-mix(in oklab, var(--pistachio) 72%, transparent);
-  backdrop-filter: blur(12px) saturate(1.4);
+}
+.slop-nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -28px;
+  background: linear-gradient(rgb(0 0 0 / 0.5), transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+  pointer-events: none;
 }
 .wordmark {
-  font-size: 28px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 30px;
+  line-height: 1.2;
   text-decoration: none;
-  color: var(--slop);
-  font-variant-numeric: tabular-nums;
 }
 .slop-nav nav {
   display: flex;
   gap: 28px;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
 }
 .slop-nav nav a {
   text-decoration: none;
-  background: linear-gradient(var(--gum), var(--gum)) no-repeat 0 100% / 0 4px;
+  background: linear-gradient(var(--goo), var(--goo)) no-repeat 0 100% / 0 2px;
   transition: background-size 250ms;
 }
 .slop-nav nav a:hover {
-  background-size: 100% 4px;
+  background-size: 100% 2px;
 }
 .slop-nav .by {
-  color: var(--muted);
+  color: var(--soft);
   font-weight: 450;
 }
 
@@ -342,313 +347,255 @@ section {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(32px, 4vw, 64px);
-  padding-block: 48px 128px;
+  gap: clamp(32px, 5vw, 80px);
+  min-height: min(820px, calc(100svh - 60px));
+  padding-block: 32px 72px;
+  transition: --level 1.1s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .hero-copy {
+  position: relative;
   min-width: 0;
 }
+/* A soft patch of shade keeps the small text readable on every theme's cloth. */
+.hero-copy::before,
+.tray-copy::before,
+.fine-print::before,
+.views-head::before,
+.install::before,
+.gauge figcaption::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -26% -26%;
+  background: radial-gradient(
+    closest-side,
+    rgb(0 0 0 / 0.44),
+    rgb(0 0 0 / 0.34) 45%,
+    rgb(0 0 0 / 0.12) 78%,
+    transparent
+  );
+  pointer-events: none;
+}
 
-/* Liquid title: slop sloshes inside the stroked letters and rises on load.
-   The fill is a ::before copy of the text in var(--slop), cut by a wave mask,
-   so it follows the theme; the h1 itself only draws the outline. */
+/* These two end in small print, which needs its share of the shade. */
+.hero-copy::before,
+.tray-copy::before {
+  bottom: -46%;
+}
+.gauge figcaption::before {
+  inset: -30% 2% -50%;
+}
+.views-head::before {
+  inset: -150% 42% -130% -12%;
+}
+/* Only behind the heading; the steps have their own glass. */
+.install::before {
+  inset: -10% 20% auto -24%;
+  height: 260px;
+}
+
+/* Liquid title: slop sloshes inside glass letters, as high as the gauge's count (--level, 0
+   to 1). The h1 itself is the glass; its ::before copy is the slop, cut by a wave mask. */
 .liquid {
   position: relative;
   isolation: isolate;
-  /* Sized so the ~5.1em-wide word fits its hero column and never wraps, so the
-     ::before fill copy lines up with the outline letter for letter. (Not container
-     units: a size container on the column clips the fill's descenders.) */
-  font-size: clamp(44px, 8.4vw, 120px);
+  /* Sized so the ~3.9em-wide word fits its hero column and never wraps, so the ::before copy
+     lines up letter for letter. (Not container units: a size container on the column clips
+     the fill's descenders.) */
+  font-size: clamp(76px, 12vw, 178px);
   white-space: nowrap;
-  font-weight: 700;
   line-height: 0.95;
-  letter-spacing: -0.01em;
-  color: transparent;
-  -webkit-text-stroke: clamp(2px, 0.25vw, 3.5px) var(--ink);
+  letter-spacing: -0.02em;
+  color: rgb(255 255 255 / 0.46);
+  text-shadow: 0 6px 40px rgb(0 0 0 / 0.4);
 }
 .liquid::before {
+  /* The surface runs from under the p's tail up to over the l and the t. */
+  --surface: calc(1.16em - var(--level) * 1.08em);
+  content: attr(data-text);
   content: attr(data-text) / "";
   position: absolute;
   /* A little larger than the line box so the mask covers descenders (the p's tail)
      and any overhang on the right. The text itself stays anchored top-left. */
   inset: 0 -0.5em -0.35em 0;
-  z-index: -1;
-  color: var(--slop);
-  -webkit-text-stroke: 0;
-  /* Two mask layers: a thin wave strip for the surface and a solid block below it,
-     so the fill reaches every descender regardless of the line box. */
+  color: #fff;
+  text-shadow: none;
+  /* Two mask layers: a thin wave strip for the surface and a solid block below it. */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q50 0 100 30 T200 30 T300 30 T400 30 V60 H0Z'/%3E%3C/svg%3E");
   -webkit-mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q50 0 100 30 T200 30 T300 30 T400 30 V60 H0Z'/%3E%3C/svg%3E")
-      0 0.42em / 2em 0.3em repeat-x,
-    linear-gradient(#000, #000) 0 0.71em / 100% 100% no-repeat;
+    var(--wave) 0 calc(var(--surface) - 0.11em) / 1.7em 0.16em repeat-x,
+    linear-gradient(#000, #000) 0 calc(var(--surface) + 0.045em) / 100% 100%
+      no-repeat;
   mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q50 0 100 30 T200 30 T300 30 T400 30 V60 H0Z'/%3E%3C/svg%3E")
-      0 0.42em / 2em 0.3em repeat-x,
-    linear-gradient(#000, #000) 0 0.71em / 100% 100% no-repeat;
-  animation:
-    slosh 2.6s linear infinite,
-    fill-up 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    var(--wave) 0 calc(var(--surface) - 0.11em) / 1.7em 0.16em repeat-x,
+    linear-gradient(#000, #000) 0 calc(var(--surface) + 0.045em) / 100% 100%
+      no-repeat;
+  animation: slosh 3.4s linear infinite;
   pointer-events: none;
 }
 @keyframes slosh {
   to {
-    -webkit-mask-position-x: 2em, 0;
-    mask-position-x: 2em, 0;
-  }
-}
-@keyframes fill-up {
-  from {
-    -webkit-mask-position-y: 1.3em, 1.59em;
-    mask-position-y: 1.3em, 1.59em;
-  }
-}
-.liquid::after {
-  /* Specular highlight sliding across the glass letters. */
-  content: attr(data-text) / "";
-  position: absolute;
-  inset: 0;
-  -webkit-text-stroke: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 40%,
-    rgb(255 255 255 / 55%) 50%,
-    transparent 60%
-  );
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: glint 5s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes glint {
-  from {
-    background-position: 100% 0;
-  }
-  60%,
-  to {
-    background-position: 0 0;
+    -webkit-mask-position-x: 1.7em, 0;
+    mask-position-x: 1.7em, 0;
   }
 }
 
-/* Sparkle tagline: a shifting gradient with stars that pop in around it. */
 .tagline {
-  margin-top: 16px;
-  font-size: clamp(26px, 3vw, 42px);
-  font-weight: 600;
+  margin-top: 14px;
+  font-size: clamp(34px, 4.3vw, 62px);
   line-height: 1.1;
-}
-.sparkle-text {
-  position: relative;
-  display: inline-block;
-}
-.sparkle-text .grad {
-  background: linear-gradient(
-    to right,
-    var(--slop),
-    var(--gum),
-    #8a5cf6,
-    var(--goo),
-    var(--slop)
-  );
-  background-size: 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: grad-pan 4s linear infinite;
-}
-@keyframes grad-pan {
-  to {
-    background-position: -200% 0;
-  }
-}
-.star {
-  position: absolute;
-  width: clamp(16px, 2vw, 26px);
-  translate: -50% -50%;
-  pointer-events: none;
-  animation: star-pop 900ms ease forwards;
-}
-.star svg {
-  display: block;
-  width: 100%;
-  fill: var(--gum);
-  animation: star-spin 1000ms linear infinite;
-}
-.star:nth-child(odd) svg {
-  fill: var(--goo);
-}
-@keyframes star-pop {
-  from,
-  to {
-    scale: 0;
-  }
-  50% {
-    scale: 1;
-  }
-}
-@keyframes star-spin {
-  to {
-    rotate: 180deg;
-  }
+  letter-spacing: -0.01em;
+  text-shadow: var(--lift);
 }
 .lede {
-  max-width: 36ch;
-  margin-top: 16px;
-  font-size: 21px;
-  color: var(--muted);
+  max-width: 38ch;
+  margin-top: 20px;
+  font-size: 19px;
+  font-weight: 500;
+  text-shadow: var(--lift);
 }
 
-/* Magnetic download button with a slop splat on click. */
+/* Magnetic download button: white like the film's words. A click throws tiles. */
 .magnet {
   display: inline-block;
-  margin: 12px -24px -8px;
+  margin: 10px -24px -8px;
   padding: 24px;
 }
 .download {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 22px 34px;
+  padding: 19px 32px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 22px;
-  font-weight: 700;
+  background: #fff;
+  color: #0b0914;
+  font-size: 19px;
+  font-weight: 650;
   text-decoration: none;
-  box-shadow: 0 8px 0 var(--slop);
+  overflow: hidden;
+  box-shadow: 0 14px 40px -8px rgb(0 0 0 / 0.55);
   translate: var(--mx, 0) var(--my, 0);
   transition:
     translate 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 150ms,
-    background 150ms;
-  overflow: visible;
+    scale 150ms;
+}
+/* Pointing at it fills it with slop. */
+.download::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--l3), var(--l4));
+  translate: 0 100%;
+  transition: translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .download span {
+  position: relative;
   translate: calc(var(--mx, 0) * 0.4) calc(var(--my, 0) * 0.4);
   transition: translate 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .download:hover {
-  background: var(--slop);
-  box-shadow: 0 8px 0 var(--ink);
+  color: var(--on4);
+}
+.download:hover::before {
+  translate: 0 0;
 }
 .download:active {
-  box-shadow: 0 2px 0 var(--ink);
-  translate: var(--mx, 0) calc(var(--my, 0) + 6px);
-}
-.splat {
-  position: fixed;
-  z-index: 60;
-  width: var(--size);
-  aspect-ratio: 1;
-  border-radius: 50% 40% 55% 45%;
-  background: var(--c);
-  pointer-events: none;
-  translate: -50% -50%;
-  animation: splat 800ms cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
-}
-@keyframes splat {
-  to {
-    transform: translate(var(--dx), var(--dy)) scale(0.2);
-    opacity: 0;
-  }
+  scale: 0.96;
 }
 .meta {
-  max-width: 38ch;
-  margin-top: 10px;
-  font-size: 16px;
-  color: var(--muted);
+  text-wrap: balance;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  text-shadow: var(--lift);
 }
 
-/* Gauge: needle swings in on load; tapping the glass makes it wobble. */
+/* Gauge: the dial of the app's icon under a dome of glass. The needle swings in on load;
+   tapping the glass makes it wobble. */
 .gauge {
   justify-self: center;
-  width: min(540px, 100%);
+  width: min(520px, 100%);
   text-align: center;
 }
 .gauge-glass {
-  position: relative;
   display: block;
   width: 100%;
-  padding: 18px 18px 0;
-  border: 4px solid var(--ink);
-  border-bottom-width: 10px;
-  border-radius: 999px 999px 32px 32px;
-  background: radial-gradient(
-    circle at 30% 20%,
-    #fff 0,
-    var(--paper) 40%,
-    color-mix(in oklab, var(--l0) 45%, var(--paper)) 100%
-  );
+  padding: 22px 22px 6px;
+  border: 0;
+  border-radius: 50% 50% 36px 36px / 84% 84% 36px 36px;
+  background:
+    radial-gradient(90% 70% at 50% 0, rgb(255 255 255 / 0.13), transparent 70%),
+    rgb(255 255 255 / 0.05);
+  color: inherit;
   cursor: pointer;
-  box-shadow:
-    inset 0 -14px 30px rgb(42 22 54 / 10%),
-    0 24px 50px -24px rgb(42 22 54 / 50%);
 }
 .gauge-glass svg {
   display: block;
   width: 100%;
+  overflow: visible;
 }
-.dial-face {
-  fill: transparent;
+.dial-1 {
+  stop-color: var(--l1);
+}
+.dial-2 {
+  stop-color: var(--l2);
+}
+.dial-3 {
+  stop-color: var(--l3);
+}
+.dial-4 {
+  stop-color: var(--l4);
+}
+.dial-track,
+.dial-zone {
+  fill: none;
+  stroke-width: 24;
+  stroke-linecap: round;
+}
+.dial-track {
+  stroke: rgb(255 255 255 / 0.12);
 }
 .dial-zone {
   /* Arc from 0 to the current count; pathLength is 69 in the markup. */
-  fill: none;
-  stroke: var(--goo);
-  stroke-width: 26;
-  stroke-dasharray: var(--v, 0) 69;
-  opacity: 0.5;
+  stroke: url(#dial);
+  stroke-dasharray: var(--v, 0) 200;
   transition: stroke-dasharray 1s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .dial-ticks line {
-  stroke: var(--ink);
-  stroke-width: 3;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 2;
   stroke-linecap: round;
 }
 .dial-ticks line.major {
-  stroke-width: 5;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 3;
 }
 .dial-ticks text {
-  font-family: inherit;
-  font-size: 22px;
-  font-weight: 700;
+  font-family: var(--numbers);
+  font-size: 19px;
+  font-weight: 600;
   text-anchor: middle;
-  fill: var(--ink);
+  fill: var(--text);
 }
 /* JS sets --angle from the count (0 to 69 maps to -90deg to 90deg); the springy
    curve overshoots and settles like a real needle. */
 .needle {
   fill: var(--gum);
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linejoin: round;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.5));
   transform-box: view-box;
   transform-origin: 200px 200px;
   rotate: var(--angle, -90deg);
   transition: rotate 1.1s cubic-bezier(0.3, 1.7, 0.45, 1);
 }
 .needle circle {
-  fill: var(--ink);
+  fill: #fff;
 }
 .gauge-glass.tapped {
   animation: glass-bump 300ms;
 }
-.gauge-glass.pegged {
-  animation: glass-shake 500ms 400ms;
-}
 @keyframes glass-bump {
   40% {
     scale: 0.97 1.02;
-  }
-}
-@keyframes glass-shake {
-  20%,
-  60% {
-    translate: -6px 0;
-  }
-  40%,
-  80% {
-    translate: 6px 0;
   }
 }
 /* Over-revving past 69: --heat runs 0 to 1 on the way to 420. The glass shakes
@@ -702,8 +649,7 @@ section {
   animation: needle-buzz 90ms linear infinite alternate;
 }
 .gauge-glass.overrev .dial-zone {
-  stroke: color-mix(in oklab, var(--goo), #ff4d2e calc(var(--heat) * 100%));
-  opacity: calc(0.5 + var(--heat) * 0.5);
+  stroke: color-mix(in oklab, var(--l4), #ff4d2e calc(var(--heat) * 100%));
 }
 @keyframes rev-shake {
   0%,
@@ -748,67 +694,29 @@ section {
     visibility: hidden;
   }
 }
-.puff,
-.shard {
-  position: fixed;
-  z-index: 60;
-  width: var(--size);
-  aspect-ratio: 1;
-  pointer-events: none;
-  translate: -50% -50%;
-}
-.puff {
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff, rgb(255 255 255 / 0) 70%);
-  animation: puff 1.2s ease-out forwards;
-}
-@keyframes puff {
-  to {
-    transform: translate(var(--dx), var(--dy)) scale(3);
-    opacity: 0;
-  }
-}
-.shard {
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  clip-path: polygon(50% 0, 100% 70%, 20% 100%);
-  animation: shard 1.3s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
-}
-.shard:nth-of-type(3n) {
-  background: var(--gum);
-}
-.shard:nth-of-type(3n + 1) {
-  background: var(--slop);
-}
-@keyframes shard {
-  to {
-    transform: translate(var(--dx), calc(var(--dy) + 260px)) rotate(var(--spin));
-    opacity: 0;
-  }
-}
 .gauge figcaption {
-  margin-top: 16px;
-  font-size: 20px;
+  position: relative;
+  margin-top: 18px;
+  font-size: 17px;
   font-weight: 600;
-}
-.gauge figcaption strong {
-  font-size: 44px;
-  font-weight: 700;
-  color: var(--slop);
+  text-shadow: var(--lift);
 }
 .gauge figcaption [data-count-label] {
   display: block;
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--muted);
 }
-
-/* The count grows with the heat, then runs away after the burst: blurry random
-   digits stream past the edge of the screen (on purpose). */
+/* The count grows with the heat, then runs away after the burst: random digits stream past
+   the edge of the screen (on purpose). */
 .gauge figcaption strong {
   display: inline-block;
-  scale: calc(1 + var(--heat, 0) * 0.6);
-  color: color-mix(in oklab, var(--slop), #ff4d2e calc(var(--heat, 0) * 100%));
+  font-family: var(--numbers);
+  font-size: 60px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  scale: calc(1 + var(--heat, 0) * 0.5);
+  transform-origin: 50% 100%;
+  color: color-mix(in oklab, #fff, #ff6a4d calc(var(--heat, 0) * 100%));
   transition: scale 300ms cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .gauge figcaption.runaway {
@@ -816,7 +724,7 @@ section {
   white-space: nowrap;
 }
 .gauge figcaption.runaway strong {
-  scale: 1.6;
+  scale: 1.2;
   transform-origin: left center;
   /* A static red/blue ghost: animating blur or shadows on a number several screens
      wide repaints all of it every frame. The motion comes from the digits. */
@@ -843,66 +751,50 @@ section {
   }
 }
 
-/* Gooey drips merging into the marquee band below. */
-.drips {
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 100px;
-  fill: var(--slop);
-  overflow: visible;
-}
-.drip {
-  animation: drip 3.6s ease-in infinite;
-}
-.d2 {
-  animation-delay: -1.1s;
-  animation-duration: 4.2s;
-}
-.d3 {
-  animation-delay: -2.3s;
-  animation-duration: 3.2s;
-}
-.d4 {
-  animation-delay: -0.6s;
-  animation-duration: 4.8s;
-}
-.d5 {
-  animation-delay: -1.8s;
-  animation-duration: 3.9s;
-}
-@keyframes drip {
-  0%,
-  100% {
-    translate: 0 30px;
-  }
-  50% {
-    translate: 0 -40px;
-  }
-}
-
-/* Infinite marquees: two flat rows sliding in opposite directions. Rows are not rotated,
-   so they never drift into each other, and each row holds two identical copies with
-   uniform trailing spacing, so the -50% loop point is seamless. */
+/* Two flat rows of words sliding in opposite directions over a band of glass with a wavy,
+   sloshing edge. Each row holds two identical copies with uniform trailing spacing, so the
+   -50% loop point is seamless. */
 .marquee {
+  position: relative;
   display: grid;
-  gap: 4px;
-  padding-block: 22px 26px;
-  background: var(--slop);
-  color: var(--paper);
+  gap: 2px;
+  padding-block: 44px 40px;
   overflow: hidden;
   user-select: none;
+}
+.marquee::before {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q50 0 100 30 T200 30 T300 30 T400 30 V60 H0Z'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgb(255 255 255 / 0.05);
+  -webkit-backdrop-filter: blur(8px) brightness(0.241) saturate(3.18);
+  backdrop-filter: blur(8px) brightness(0.241) saturate(3.18);
+  -webkit-mask:
+    var(--wave) 0 0 / 480px 28px repeat-x,
+    linear-gradient(#000, #000) 0 27px / 100% 100% no-repeat;
+  mask:
+    var(--wave) 0 0 / 480px 28px repeat-x,
+    linear-gradient(#000, #000) 0 27px / 100% 100% no-repeat;
+  animation: band-slosh 7s linear infinite;
+}
+@keyframes band-slosh {
+  to {
+    -webkit-mask-position-x: 480px, 0;
+    mask-position-x: 480px, 0;
+  }
 }
 .marquee-row {
   display: flex;
   width: max-content;
-  animation: marquee 30s linear infinite;
+  animation: marquee 44s linear infinite;
 }
 .marquee-row.reverse {
   animation-direction: reverse;
-  animation-duration: 38s;
-  color: var(--goo);
+  animation-duration: 56s;
+  font-style: italic;
+  color: var(--soft);
 }
 .marquee p {
   display: flex;
@@ -911,25 +803,30 @@ section {
 .marquee span {
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
-  padding-right: 0.45em;
-  font-family: var(--display, inherit);
-  font-size: clamp(28px, 4vw, 56px);
-  font-weight: 700;
-  line-height: 1.15;
+  gap: 0.5em;
+  padding-right: 0.5em;
+  font-size: clamp(34px, 4.4vw, 62px);
+  line-height: 1.2;
   white-space: nowrap;
 }
 .marquee-row.reverse span {
-  font-style: italic;
-  font-size: clamp(22px, 3vw, 40px);
+  font-size: clamp(27px, 3.3vw, 46px);
 }
+/* A calendar tile between the words, at every level in turn. */
 .marquee span::after {
   content: "";
   flex: none;
-  width: 0.42em;
+  width: 0.34em;
   aspect-ratio: 1;
-  border-radius: 50% 40% 55% 45%;
-  background: var(--gum);
+  margin-top: 0.12em;
+  border-radius: 28%;
+  background: var(--l2);
+}
+.marquee span:nth-child(3n + 1)::after {
+  background: var(--l4);
+}
+.marquee span:nth-child(3n + 2)::after {
+  background: var(--l3);
 }
 @keyframes marquee {
   to {
@@ -937,71 +834,50 @@ section {
   }
 }
 
-/* Slop tray: the app's widgets on a tilting desktop. */
+/* Slop tray: the app's widgets lie right on the page's wallpaper, as on a desktop. */
 .tray {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
   align-items: center;
-  gap: 40px 64px;
+  gap: 48px 72px;
 }
-.tray-copy p {
-  max-width: 40ch;
-  margin-top: 18px;
-  font-size: 20px;
-  color: var(--muted);
+.tray-copy {
+  position: relative;
 }
-.theme-picker {
-  margin-top: 10px;
-  max-width: 100%;
+.tray-copy > p {
+  max-width: 34ch;
+  margin-top: 16px;
+  font-size: 19px;
+  font-weight: 500;
+  text-shadow: var(--lift);
 }
 .theme-picker:empty {
   display: none;
 }
 .tilt {
-  justify-self: center;
-  width: min(620px, 100%);
-  perspective: 1200px;
+  width: 100%;
+  perspective: 1400px;
   container-type: inline-size;
 }
-/* A slice of a Mac desktop in the theme's colors. The frame and hard shadow are the
-   page's; the widgets are renders of the app's views (tools/capture) at the desktop's
-   proportions: 170 and 364 pt wide, 24 pt apart, with 20 pt corners. */
+/* Renders of the app's views (tools/capture) at the desktop's proportions: 164 and 344 pt
+   wide, 16 pt apart, with 24 pt corners. */
 .desktop {
-  position: relative;
+  --pt: calc(100cqi / 704);
   display: grid;
-  grid-template-columns: 364fr 170fr;
-  gap: 24px;
-  padding: 28px;
-  border: 4px solid var(--ink);
-  border-radius: 28px;
-  background:
-    radial-gradient(
-      circle at 12% 8%,
-      color-mix(in oklab, var(--l1) 65%, #fff),
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 95% 90%,
-      color-mix(in oklab, var(--l4) 75%, #fff),
-      transparent 60%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--l2) 60%, #fff),
-      color-mix(in oklab, var(--l3) 75%, #fff)
-    );
-  box-shadow: 14px 14px 0 var(--ink);
+  grid-template-columns: 344fr 344fr;
+  gap: calc(16 * var(--pt));
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .widget {
-  position: relative;
   align-self: start;
-  border-radius: 20px;
-  box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 14%),
-    0 1px 3px rgb(0 0 0 / 16%),
-    0 10px 24px rgb(0 0 0 / 20%);
+  border-radius: calc(24 * var(--pt));
+}
+.widget-large {
+  grid-row: span 2;
+}
+.widget-small {
+  width: calc(164 * var(--pt));
 }
 .widget img,
 .panel-art img {
@@ -1010,36 +886,16 @@ section {
   height: auto;
   pointer-events: none;
 }
-.widget img {
-  border-radius: inherit;
-}
-/* Too narrow for two columns: stack them so they stay readable. The quota is also in the
-   chart track. */
+/* Too narrow for two columns: stack them so they stay readable. The small one repeats what the
+   others say. */
 @container (max-width: 520px) {
   .desktop {
+    --pt: calc(100cqi / 344);
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 16px;
-    box-shadow: 8px 8px 0 var(--ink);
-  }
-  .widget-large {
-    order: -1;
   }
   .widget-small {
     display: none;
   }
-}
-.shine {
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  background: radial-gradient(
-    circle at var(--sx, 50%) var(--sy, 0%),
-    rgb(255 255 255 / 22%),
-    transparent 55%
-  );
-  mix-blend-mode: soft-light;
-  pointer-events: none;
 }
 
 /* Image track: the whole section is the drag surface; JS moves the track and pans
@@ -1055,67 +911,85 @@ section {
   cursor: grabbing;
 }
 .views-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 12px 40px;
+  position: relative;
   padding-inline: var(--gutter);
-  margin-bottom: 28px;
 }
 .track {
   display: flex;
-  gap: 24px;
+  gap: 28px;
   width: max-content;
-  padding: 10px var(--gutter) 16px;
-  will-change: transform;
+  padding: 10px var(--gutter) 40px;
 }
 .panel {
-  flex: 0 0 min(440px, 84vw);
-}
-.panel-art {
-  aspect-ratio: 16 / 10;
+  flex: 0 0 min(500px, 84vw);
   display: grid;
-  place-items: center;
-  padding: 24px;
-  border: 4px solid var(--ink);
-  border-radius: 28px;
-  background: var(--paper);
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 18px;
+}
+/* Everything stands on the same line, as tall as the menu, the tallest of them. */
+.panel-art {
+  display: grid;
+  align-items: end;
+  width: 100%;
+  aspect-ratio: 500 / 424;
+}
+.chart {
+  padding: 28px 24px 22px;
   overflow: hidden;
 }
-.panel-art img {
-  will-change: transform;
+/* The menu hangs from its item at the right end of the menu bar, as on a Mac. */
+.panel-menu .panel-art {
+  align-content: end;
+  justify-items: center;
+  gap: 5px;
 }
-/* The menu bar runs edge to edge, like the top of a screen. */
-.panel-art.panel-menu {
-  padding: 0;
+.panel-menu .panel-art > img {
+  width: 76%;
 }
-.panel:nth-child(odd) .panel-art {
-  rotate: -1.5deg;
+.menu {
+  width: 57%;
+  margin-right: 12%;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.15);
+  -webkit-backdrop-filter: blur(12px) brightness(0.596) saturate(1.594);
+  backdrop-filter: blur(12px) brightness(0.596) saturate(1.594);
 }
-.panel:nth-child(even) .panel-art {
-  rotate: 1.2deg;
-  background: color-mix(in oklab, var(--l0) 30%, var(--paper));
+/* The name of what is shown, on a small sign below it, as the themes have in the film. */
+.panel-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 9px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: center;
 }
-.panel h3 {
-  margin-top: 18px;
-  font-size: 24px;
+.panel-label h3 {
+  font-size: 15px;
+  font-weight: 650;
 }
-.panel p {
-  font-size: 17px;
-  color: var(--muted);
+.panel-label p {
+  color: var(--soft);
 }
+
 /* Get it: install steps and the menu board side by side. */
 .get {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 40px 56px;
+  gap: 56px;
 }
-
-/* Install: steps pour in as they scroll into view. */
+.install {
+  position: relative;
+}
+/* Install: steps pour in as they scroll into view. Each number sits on a calendar tile, one
+   level sloppier than the last. */
 .install h2 {
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 .install ol {
   display: grid;
@@ -1125,39 +999,49 @@ section {
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 10px 24px 10px 10px;
-  border: 4px solid var(--ink);
-  border-radius: 999px;
-  background: var(--paper);
-  font-size: 19px;
-  line-height: 1.35;
+  padding: 12px 24px 12px 12px;
+  border-radius: 22px;
+  font-size: 18px;
+  line-height: 1.4;
 }
-.install li:nth-child(even) {
-  margin-left: clamp(0px, 3vw, 40px);
+.install b {
+  font-weight: 650;
 }
 .step-n {
   flex: none;
   display: grid;
   place-items: center;
-  width: 50px;
+  width: 48px;
   aspect-ratio: 1;
-  border-radius: 50% 42% 55% 45%;
-  background: var(--slop);
-  color: var(--paper);
-  font-size: 26px;
-  font-weight: 700;
+  border-radius: 13px;
+  background: var(--l1);
+  color: var(--on1);
+  font-family: var(--numbers);
+  font-size: 21px;
+  font-weight: 600;
+}
+.install li:nth-child(2) .step-n {
+  background: var(--l2);
+  color: var(--on2);
+}
+.install li:nth-child(3) .step-n {
+  background: var(--l3);
+  color: var(--on3);
+}
+.install li:nth-child(4) .step-n {
+  background: var(--l4);
+  color: var(--on4);
 }
 @supports (animation-timeline: view()) {
   .install li {
     animation: pour-in linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 35%;
+    animation-range: entry 0% cover 30%;
   }
 }
 @keyframes pour-in {
   from {
-    opacity: 0;
-    translate: -12% 0;
+    translate: -14% 0;
     rotate: -4deg;
     scale: 0.9;
   }
@@ -1165,59 +1049,68 @@ section {
 
 /* Menu board */
 .menu-board {
-  padding: clamp(28px, 3.5vw, 44px);
-  border-radius: 40px;
-  background: var(--ink);
-  color: var(--paper);
+  padding: clamp(28px, 3.5vw, 48px);
+  border-radius: 36px;
 }
 .menu-board h2 {
-  color: var(--goo);
-  margin-bottom: 24px;
+  margin-bottom: 28px;
+  text-shadow: none;
 }
 .menu-item + .menu-item {
-  margin-top: 24px;
+  margin-top: 28px;
 }
 .menu-item h3 {
   display: flex;
   align-items: baseline;
-  gap: 16px;
-  font-size: clamp(24px, 2.2vw, 30px);
+  gap: 14px;
+  font-size: clamp(27px, 2.4vw, 34px);
+  line-height: 1.15;
 }
 .menu-item h3::after {
   content: "";
   flex: 1;
-  border-bottom: 4px dotted rgb(251 253 245 / 35%);
+  border-bottom: 2px dotted rgb(255 255 255 / 0.35);
 }
 .price {
   margin-block: 4px 8px;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--gum);
-}
-.menu-item p:not(.price) {
-  max-width: 48ch;
-  font-size: 17px;
-  color: rgb(251 253 245 / 78%);
-}
-.menu-foot {
-  margin-top: 24px;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 650;
   color: var(--goo);
 }
+.menu-item p:not(.price) {
+  max-width: 52ch;
+  font-size: 16px;
+  color: var(--soft);
+}
+.menu-foot {
+  margin-top: 28px;
+  font-size: 16px;
+  font-weight: 650;
+}
 
-/* Fine print with wobbly jelly letters */
+/* Fine print, set like the film's closing words. */
 .fine-print {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 72svh;
   text-align: center;
-  padding-block: 56px 64px;
+}
+.fine-print::before {
+  inset: 12% 8%;
 }
 .fine-print h2 {
-  font-size: clamp(40px, 6vw, 80px);
-  color: var(--slop);
+  font-size: clamp(58px, 9.4vw, 148px);
+}
+.fine-print p {
+  margin-top: 26px;
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 600;
+  text-shadow: var(--lift);
 }
 
-/* Jelly letters (any [data-jelly] element and the panel titles): split into
-   letters by slopometer.js; each one boings when the pointer passes over it. */
+/* Jelly letters (any [data-jelly] element): split into letters by main.js; each one boings
+   when the pointer passes over it. */
 .jelly .word {
   display: inline-block;
   white-space: nowrap;
@@ -1235,7 +1128,7 @@ section {
   }
   40% {
     scale: 0.8 1.25;
-    color: var(--gum);
+    color: var(--goo);
   }
   60% {
     scale: 1.1 0.9;
@@ -1244,21 +1137,15 @@ section {
     scale: 0.97 1.04;
   }
 }
-.fine-print p {
-  max-width: 60ch;
-  margin: 20px auto 0;
-  font-size: 19px;
-  color: var(--muted);
-}
 .slop-footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px 32px;
   padding: 24px var(--gutter);
-  background: var(--ink);
-  color: rgb(251 253 245 / 80%);
-  font-size: 16px;
+  border-radius: 0;
+  font-size: 15px;
+  color: var(--soft);
 }
 .slop-footer a {
   color: var(--goo);
@@ -1272,50 +1159,58 @@ section {
     grid-template-columns: 1fr;
   }
   .hero {
-    padding-block: 32px 112px;
+    padding-block: 32px 72px;
   }
   .liquid {
-    font-size: clamp(52px, 14vw, 116px);
+    font-size: clamp(72px, 23vw, 190px);
+  }
+  .tagline {
+    font-size: clamp(33px, 9vw, 62px);
   }
   .gauge {
     width: min(440px, 100%);
   }
-  section {
-    padding-block: 56px;
-  }
 }
 @media (max-width: 640px) {
   body.slop {
-    font-size: 18px;
+    font-size: 17px;
   }
   .slop-nav nav a:not(.by) {
     display: none;
   }
-  .liquid {
-    -webkit-text-stroke-width: 2px;
-  }
-  .lede,
-  .tray-copy p,
-  .fine-print p,
-  .install li {
-    font-size: 18px;
+  .chart {
+    padding: 18px 14px 14px;
   }
   .install li {
-    border-radius: 32px;
     gap: 14px;
-  }
-  .install li:nth-child(even) {
-    margin-left: 0;
+    font-size: 17px;
   }
   .step-n {
-    width: 44px;
-    font-size: 22px;
+    width: 42px;
+    font-size: 19px;
   }
   .menu-board {
-    border-radius: 32px;
+    border-radius: 28px;
   }
   .slop-tube {
     display: none;
+  }
+}
+/* No see-through surfaces: when asked for, or when the browser can't blur what is behind. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .marquee::before {
+    background: var(--night);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass,
+  .marquee::before {
+    background: color-mix(in oklab, var(--night) 88%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1327,8 +1222,5 @@ section {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-  .blob {
-    display: none;
   }
 }

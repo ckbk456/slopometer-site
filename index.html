@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#3730a3" />
+    <meta name="theme-color" content="#151432" />
+    <meta name="color-scheme" content="dark" />
     <title>Slopometer — Your daily slop, quantified.</title>
     <meta
       name="description"
@@ -23,20 +24,13 @@
   </head>
   <body class="slop">
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="blob" aria-hidden="true"></div>
+    <canvas class="wallpaper" aria-hidden="true"></canvas>
     <div class="slop-tube" aria-hidden="true">
-      <span class="tube-label">slop-o-meter</span>
-      <span class="tube-glass"><span class="tube-fill"></span></span>
+      <span class="tube-label glass">slop-o-meter</span>
+      <span class="tube-glass glass"><span class="tube-fill"></span></span>
     </div>
 
     <svg class="defs" aria-hidden="true" focusable="false">
-      <filter id="goo">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
-        <feColorMatrix
-          in="blur"
-          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
-        />
-      </filter>
       <!-- Pressure warp for the over-revving gauge; JS drives the displacement scale. -->
       <filter id="warp" x="-10%" y="-10%" width="120%" height="120%">
         <feTurbulence
@@ -78,11 +72,9 @@
       <section class="hero" aria-labelledby="title">
         <div class="hero-copy">
           <h1 id="title" class="liquid" data-text="Slopometer">Slopometer</h1>
-          <p class="tagline">
-            <span class="sparkle-text">Your daily slop, quantified.</span>
-          </p>
+          <p class="tagline">Your daily slop, <em>quantified.</em></p>
           <p class="lede">
-            A tiny Mac app that measures one GitHub account's activity and
+            A tiny Mac app that measures one GitHub account’s activity and
             serves it up in your menu bar and on a desktop widget.
           </p>
           <div class="magnet">
@@ -99,12 +91,23 @@
 
         <figure class="gauge">
           <button
-            class="gauge-glass"
+            class="gauge-glass glass"
             type="button"
             aria-label="Tap the glass to add slop"
           >
             <svg viewBox="0 0 400 240" aria-hidden="true">
-              <path class="dial-face" d="M30 200 A170 170 0 0 1 370 200 Z" />
+              <linearGradient
+                id="dial"
+                gradientUnits="userSpaceOnUse"
+                x1="55"
+                x2="345"
+              >
+                <stop class="dial-1" offset="0" />
+                <stop class="dial-2" offset="0.33" />
+                <stop class="dial-3" offset="0.67" />
+                <stop class="dial-4" offset="1" />
+              </linearGradient>
+              <path class="dial-track" d="M55 200 A145 145 0 0 1 345 200" />
               <path
                 class="dial-zone"
                 d="M55 200 A145 145 0 0 1 345 200"
@@ -139,8 +142,8 @@
                 <text x="304.0" y="208.0">69</text>
               </g>
               <g class="needle">
-                <path d="M196 200 L200 62 L204 200 Z" />
-                <circle cx="200" cy="200" r="16" />
+                <path d="M192 200 L197 112 Q200 106 203 112 L208 200 Z" />
+                <circle cx="200" cy="200" r="17" />
               </g>
             </svg>
           </button>
@@ -149,22 +152,6 @@
             <span data-count-label>contributions today</span>
           </figcaption>
         </figure>
-
-        <svg
-          class="drips"
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <g filter="url(#goo)">
-            <rect x="0" y="70" width="1200" height="60" />
-            <circle class="drip d1" cx="120" cy="70" r="26" />
-            <circle class="drip d2" cx="330" cy="70" r="20" />
-            <circle class="drip d3" cx="560" cy="70" r="30" />
-            <circle class="drip d4" cx="790" cy="70" r="22" />
-            <circle class="drip d5" cx="1010" cy="70" r="28" />
-          </g>
-        </svg>
       </section>
 
       <div class="marquee" aria-hidden="true">
@@ -206,37 +193,36 @@
         </div>
         <div class="tilt">
           <div class="desktop">
-            <div class="widget widget-medium">
+            <div class="widget widget-large glass">
               <img
-                data-shot="widget-medium"
-                src="/shots/electric/widget-medium.webp"
-                width="364"
-                height="170"
-                alt="Medium widget: 42 contributions today and the last 7 days as numbered tiles"
+                data-shot="widget-large"
+                src="/shots/electric/widget-large.webp"
+                width="344"
+                height="344"
+                alt="Large widget: 42 of 69 contributions today and a five-week calendar"
                 draggable="false"
               />
             </div>
-            <div class="widget widget-small">
+            <div class="widget widget-medium glass">
+              <img
+                data-shot="widget-medium"
+                src="/shots/electric/widget-medium.webp"
+                width="344"
+                height="164"
+                alt="Medium widget: 42 of 69 contributions today and the last 7 days as numbered tiles"
+                draggable="false"
+              />
+            </div>
+            <div class="widget widget-small glass">
               <img
                 data-shot="widget-small"
                 src="/shots/electric/widget-small.webp"
-                width="170"
-                height="170"
+                width="164"
+                height="164"
                 alt="Small widget: 42 of 69 contributions today"
                 draggable="false"
               />
             </div>
-            <div class="widget widget-large">
-              <img
-                data-shot="widget-large"
-                src="/shots/electric/widget-large.webp"
-                width="364"
-                height="382"
-                alt="Large widget: 42 contributions today and a five-week calendar"
-                draggable="false"
-              />
-            </div>
-            <div class="shine" aria-hidden="true"></div>
           </div>
         </div>
       </section>
@@ -246,80 +232,109 @@
           <h2 id="views-title" data-jelly>Slop, plated five ways</h2>
         </div>
         <ul class="track" tabindex="0" aria-label="Chart styles">
-          <li class="panel">
-            <div class="panel-art panel-grid">
-              <img
-                data-shot="grid"
-                src="/shots/electric/grid.webp"
-                width="460"
-                height="264"
-                alt="Contribution grid"
-                draggable="false"
-                loading="lazy"
-              />
+          <li class="panel panel-grid">
+            <div class="panel-art">
+              <div class="chart glass">
+                <img
+                  data-shot="grid"
+                  src="/shots/electric/grid.webp"
+                  width="460"
+                  height="264"
+                  alt="Contribution grid"
+                  draggable="false"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <h3 data-jelly>Grid</h3>
-            <p>Darker means sloppier.</p>
+            <div class="panel-label glass">
+              <h3 data-jelly>Grid</h3>
+              <p>Brighter means sloppier.</p>
+            </div>
           </li>
-          <li class="panel">
-            <div class="panel-art panel-columns">
-              <img
-                data-shot="columns"
-                src="/shots/electric/columns.webp"
-                width="460"
-                height="264"
-                alt="Daily columns"
-                draggable="false"
-                loading="lazy"
-              />
+          <li class="panel panel-columns">
+            <div class="panel-art">
+              <div class="chart glass">
+                <img
+                  data-shot="columns"
+                  src="/shots/electric/columns.webp"
+                  width="460"
+                  height="264"
+                  alt="Daily columns"
+                  draggable="false"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <h3 data-jelly>Columns</h3>
-            <p>One bar per day.</p>
+            <div class="panel-label glass">
+              <h3 data-jelly>Columns</h3>
+              <p>One bar per day.</p>
+            </div>
           </li>
-          <li class="panel">
-            <div class="panel-art panel-line">
-              <img
-                data-shot="line"
-                src="/shots/electric/line.webp"
-                width="460"
-                height="264"
-                alt="Line chart with moving average"
-                draggable="false"
-                loading="lazy"
-              />
+          <li class="panel panel-line">
+            <div class="panel-art">
+              <div class="chart glass">
+                <img
+                  data-shot="line"
+                  src="/shots/electric/line.webp"
+                  width="460"
+                  height="264"
+                  alt="Line chart with moving average"
+                  draggable="false"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <h3 data-jelly>Line + 7-day average</h3>
-            <p>Spiky days, smoothed out.</p>
+            <div class="panel-label glass">
+              <h3 data-jelly>Line + 7-day average</h3>
+              <p>Spiky days, smoothed out.</p>
+            </div>
           </li>
-          <li class="panel">
-            <div class="panel-art panel-quota">
-              <img
-                data-shot="quota"
-                src="/shots/electric/quota.webp"
-                width="460"
-                height="132"
-                alt="Daily target, 42 of 69 contributions"
-                draggable="false"
-                loading="lazy"
-              />
+          <li class="panel panel-quota">
+            <div class="panel-art">
+              <div class="chart glass">
+                <img
+                  data-shot="quota"
+                  src="/shots/electric/quota.webp"
+                  width="460"
+                  height="132"
+                  alt="Daily target, 42 of 69 contributions"
+                  draggable="false"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <h3 data-jelly>Daily slop target</h3>
-            <p>Set a daily contribution target.</p>
+            <div class="panel-label glass">
+              <h3 data-jelly>Daily slop target</h3>
+              <p>Set a daily contribution target.</p>
+            </div>
           </li>
-          <li class="panel">
-            <div class="panel-art panel-menu">
+          <li class="panel panel-menu">
+            <div class="panel-art">
               <img
-                data-shot="menu"
-                src="/shots/electric/menu.webp"
-                width="432"
-                height="270"
-                alt="Menu bar panel with today's count and the last 7 days"
+                data-shot="bar"
+                src="/shots/electric/bar.webp"
+                width="360"
+                height="30"
+                alt="Menu bar with today's count, 42 of 69"
                 draggable="false"
                 loading="lazy"
               />
+              <div class="menu glass">
+                <img
+                  data-shot="menu"
+                  src="/shots/electric/menu.webp"
+                  width="300"
+                  height="407"
+                  alt="Menu with today's count, the target and the last 7 days"
+                  draggable="false"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <h3 data-jelly>Menu bar</h3>
-            <p>Today's count, always up top.</p>
+            <div class="panel-label glass">
+              <h3 data-jelly>Menu bar</h3>
+              <p>Today’s count, always up top.</p>
+            </div>
           </li>
         </ul>
       </section>
@@ -328,32 +343,32 @@
         <div class="install">
           <h2 id="install-title" data-jelly>Get sloppy in four steps</h2>
           <ol>
-            <li>
+            <li class="glass">
               <span class="step-n">1</span>
               <p>Open <b>Slopometer-1.1.2.dmg</b>.</p>
             </li>
-            <li>
+            <li class="glass">
               <span class="step-n">2</span>
               <p>Drag it into Applications.</p>
             </li>
-            <li>
+            <li class="glass">
               <span class="step-n">3</span>
               <p>Type your GitHub username.</p>
             </li>
-            <li>
+            <li class="glass">
               <span class="step-n">4</span>
               <p>Add the widget via <b>Edit Widgets</b>.</p>
             </li>
           </ol>
         </div>
-        <div class="menu-board">
-          <h2 id="menu-title" data-jelly>Today's menu</h2>
+        <div class="menu-board glass">
+          <h2 id="menu-title" data-jelly>Today’s menu</h2>
           <article class="menu-item">
             <h3>Username only</h3>
             <p class="price">Free, no sign-in</p>
             <p>
               Your contributions and a daily goal, read from your public GitHub
-              profile page. Private ones count if your profile shows them. It's
+              profile page. Private ones count if your profile shows them. It’s
               not an official API, so it can break if GitHub changes it.
             </p>
           </article>
@@ -371,12 +386,12 @@
       </section>
 
       <section class="fine-print" aria-labelledby="fine-title">
-        <h2 id="fine-title" data-jelly>Not a slop detector.</h2>
-        <p>It won't judge your code.</p>
+        <h2 id="fine-title" data-jelly>Not a slop <em>detector.</em></h2>
+        <p>It won’t judge your code.</p>
       </section>
     </main>
 
-    <footer class="slop-footer">
+    <footer class="slop-footer glass">
       <p>
         Made by Khang Cao in Ho Chi Minh City. Hosted by
         <a href="https://infinitex.vn/">Infinitex</a>.
