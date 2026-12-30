@@ -10,7 +10,7 @@ const parts = new Map();
 const inSight = new Set();
 // Parts that shake too fast for the pace of a page at rest.
 const fast = new Set();
-// Transitions on the clock, each with how far it has come.
+// Movements that end, each with how far it has come.
 let leaning = [];
 let running = false;
 let clock = 0;
@@ -57,21 +57,22 @@ window
 export const isAmbient = (part) => inSight.has(part);
 
 /** Something other than the wallpaper is moving where people can see it. */
-export const ambientShown = () => inSight.size > 0;
+export const ambientShown = () => inSight.size > 0 || leaning.length > 0;
 
 /** Something moves too fast for thirty frames a second. */
-export const ambientHurries = () =>
-  leaning.length > 0 || [...fast].some(isAmbient);
+export const ambientHurries = () => [...fast].some(isAmbient);
 
 /**
  * Puts the movement `element` has just started on the clock too. Otherwise a fast screen would
- * draw all the glass anew 120 times a second for a button that moves by a few pixels.
+ * draw all the glass anew 120 times a second for a button or a letter that moves by a few pixels.
  */
 export const lean = (element) => {
   if (!running) return;
   for (const animation of element.getAnimations({ subtree: true })) {
-    const { transitionProperty: property, effect } = animation;
-    if (property !== "translate" && property !== "transform") continue;
+    const { effect } = animation;
+    const property = animation.transitionProperty ?? animation.animationName;
+    if (!["translate", "scale", "transform", "boing"].includes(property))
+      continue;
     if (leaning.some((move) => move.animation === animation)) continue;
     // It takes over from the one before, wherever that had come.
     leaning = leaning.filter(

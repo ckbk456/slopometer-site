@@ -1,6 +1,6 @@
 // The page's wallpaper: the launch film's cloth, drawn live. Eight sheets lie one behind the
 // other in the chosen theme's colors, drifting slowly. Scrolling moves the camera down the
-// cloth, picking a theme recolors it sheet by sheet, and the pointer drags it along.
+// cloth and picking a theme recolors it sheet by sheet.
 // Under prefers-reduced-motion it is a still picture; without WebGL 2 the CSS gradient behind
 // it stays.
 import {
@@ -16,19 +16,17 @@ import { hexToRgb, linear, themeGradient } from "./theme.js";
 // put back together from heights and slopes, which hides the mesh completely.
 const VERTEX = `#version 300 es
 precision highp float; precision highp int;
-uniform vec2 size, cam, pointer, pull; // cam: the point of the cloth in the middle; pull: how far the pointer drags it
+uniform vec2 size, cam; // cam: the point of the cloth in the middle
 uniform float px, time, drift; // px: pixels per point of the cloth
 uniform ivec2 mesh;
-out vec4 shape; out vec4 blot; // shape: height, slope and closeness of the pointer; blot: noise for four sheets
+out vec3 shape; out vec4 blot; // shape: height and slope; blot: noise for four sheets
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
   return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + 1.), f.x), f.y) * 2. - 1.; }
 float soft(vec2 p) { return n2(p) * .65 + n2(p * 1.9 + 7.3) * .25; }
-float near(vec2 s) { vec2 d = s - pointer / px; return exp(-dot(d, d) / 26000.); }
-vec2 place(vec2 s) { return cam + s - pull * near(s); }
 // How far along the folds a place is: the whole part counts sheets, the rest runs from crease to crease.
 float fold(vec2 s) {
-  vec2 q = place(s) / 620.; q = mat2(.8, .6, -.6, .8) * q; q.y *= 1.9;
+  vec2 q = (cam + s) / 620.; q = mat2(.8, .6, -.6, .8) * q; q.y *= 1.9;
   vec2 w = vec2(soft(q * .8 + vec2(time * .05, 1.7)), soft(q * .8 + vec2(9.1, -time * .04)));
   return q.y * .75 + .95 * soft(q * vec2(.55, .8) + w * .9 + vec2(0, time * .03)) + w.x * .35 + drift;
 }
@@ -36,18 +34,18 @@ void main() {
   vec2 at = vec2(gl_VertexID % (mesh.x + 1), gl_VertexID / (mesh.x + 1)) / vec2(mesh);
   vec2 s = (at - .5) * size / px;
   float f = fold(s); vec2 slope = vec2(fold(s + vec2(1, 0)), fold(s + vec2(0, 1))) - f;
-  shape = vec4(f - .5 * dot(slope, s), slope, near(s));
+  shape = vec3(f - .5 * dot(slope, s), slope);
   // Every sheet has its own noise. A place needs those of the sheets around it, kept by sheet
   // number modulo four so that neighboring corners agree on which is which.
-  vec2 p = place(s) / 420.; float first = floor(f) - 1.;
+  vec2 p = (cam + s) / 420.; float first = floor(f) - 1.;
   for (int i = 0; i < 4; i++) { float id = first + float(i); blot[int(mod(id, 4.))] = n2(p + id); }
   gl_Position = vec4(at.x * 2. - 1., 1. - at.y * 2., 0, 1);
 }`;
 
 const FRAGMENT = `#version 300 es
 precision highp float; precision highp int; out vec4 o;
-in vec4 shape; in vec4 blot;
-uniform vec2 size; uniform float px, glow, grain;
+in vec3 shape; in vec4 blot;
+uniform vec2 size; uniform float px, grain;
 uniform vec3 sheet[56];
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 // A place on a sheet: x runs from its crease (0) to the next one (1).
@@ -60,7 +58,7 @@ void main() {
   vec3 body = pow(1. - t, vec3(1.7)) * .95 + .10 + .22 * exp(-hump * hump) + exp(-t / .012) * .55;
   vec3 light = mix(vec3(.10), body, smoothstep(0., clamp(slope * 1.4 / px, .0006, .2), t));
   for (int k = 0; k < 3; k++) tone[k] = dye(id[k], t[k] + .235 * blot[int(mod(id[k], 4.))], k);
-  vec3 c = tone * (.05 + 1.12 * light) * (1. + glow * shape.w);
+  vec3 c = tone * (.05 + 1.12 * light);
   // White words lie on this, so the cloth itself never gets brighter than a cap. The rims may.
   float y = dot(c, vec3(.2126, .7152, .0722)); c /= sqrt(1. + y * y / (CAP * CAP));
   c += pow(max(light - .86, 0.), vec3(1.4)) * .75;
@@ -102,9 +100,7 @@ export const cloth = {
   shove() {},
 };
 
-const NAMES = "size cam pointer pull mesh px time drift glow grain sheet".split(
-  " ",
-);
+const NAMES = "size cam mesh px time drift grain sheet".split(" ");
 
 /** Compiles the shader; returns the places of its settings, or null if it can't run. */
 const compile = (gl) => {
@@ -159,19 +155,6 @@ const start = (canvas) => {
   let drift = 0;
   let driftSpeed = 0;
   let driftGoal = 0;
-  // The pointer, where the cloth feels it, and how far that place is dragged.
-  const hand = {
-    x: 0,
-    y: 0,
-    on: 0,
-    glow: 0,
-    atX: 0,
-    atY: 0,
-    dx: 0,
-    dy: 0,
-    vx: 0,
-    vy: 0,
-  };
   let rush = 0;
   let quality = 1;
   let slow = 0;
@@ -220,14 +203,7 @@ const start = (canvas) => {
     gl.uniform1f(uniform.px, css * zoom);
     gl.uniform1f(uniform.time, clock);
     gl.uniform1f(uniform.drift, drift);
-    gl.uniform1f(uniform.glow, hand.glow * 0.45);
     gl.uniform1f(uniform.grain, calm.matches ? 0 : (drawn % 64) * 3.7);
-    gl.uniform2f(
-      uniform.pointer,
-      (hand.atX - w / 2) * css,
-      (hand.atY - h / 2) * css,
-    );
-    gl.uniform2f(uniform.pull, hand.dx / zoom, hand.dy / zoom);
     gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0);
     drawn += 1;
   };
@@ -238,8 +214,7 @@ const start = (canvas) => {
     rush > 0.01 ||
     ambientHurries() ||
     cloth.heat > 0.01 ||
-    Math.abs(driftGoal - drift) > 0.002 ||
-    Math.hypot(hand.dx, hand.dy, hand.vx / 9, hand.vy / 9) > 0.4;
+    Math.abs(driftGoal - drift) > 0.002;
 
   // At rest the title and the marquee need thirty frames a second and the slow drift of the cloth
   // twenty. In between the page sleeps until the timer, or something the cloth reacts to, asks
@@ -283,17 +258,6 @@ const start = (canvas) => {
     clock += dt * (1 + rush * 9);
     driftSpeed += ((driftGoal - drift) * 30 - driftSpeed * 7) * dt;
     drift += driftSpeed * dt;
-    // The cloth hangs on the pointer by a loose spring, so it wobbles back like jelly.
-    hand.atX += (hand.x - hand.atX) * Math.min(1, dt * 11);
-    hand.atY += (hand.y - hand.atY) * Math.min(1, dt * 11);
-    hand.glow += (hand.on - hand.glow) * Math.min(1, dt * 4);
-    for (const [d, v] of [
-      ["dx", "vx"],
-      ["dy", "vy"],
-    ]) {
-      hand[v] += (-hand[d] * 70 - hand[v] * 6) * dt;
-      hand[d] += hand[v] * dt;
-    }
     windAmbient(Math.min(gap, 0.25));
     draw(now);
   };
@@ -330,26 +294,6 @@ const start = (canvas) => {
     refresh();
     wake();
   });
-  if (window.matchMedia("(pointer: fine)").matches) {
-    window.addEventListener("pointermove", ({ clientX, clientY }) => {
-      if (calm.matches) return;
-      if (hand.on) {
-        const push = (v, by) => Math.min(Math.max(v + by * 7, -900), 900);
-        hand.vx = push(hand.vx, clientX - hand.x);
-        hand.vy = push(hand.vy, clientY - hand.y);
-      } else {
-        hand.atX = clientX;
-        hand.atY = clientY;
-      }
-      hand.x = clientX;
-      hand.y = clientY;
-      hand.on = 1;
-      wake();
-    });
-    document.documentElement.addEventListener("pointerleave", () => {
-      hand.on = 0;
-    });
-  }
   // While the graphics card is away, the CSS gradient behind the canvas shows.
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();

@@ -48,10 +48,11 @@ All effects are local CSS/JS, fit the CSP, stop under `prefers-reduced-motion`, 
 effects need a fine pointer.
 
 - Wallpaper (`src/wallpaper.js`): the film's cloth, drawn live with WebGL 2. It drifts slowly,
-  slides at a third of the scroll, wobbles after the pointer like jelly, and takes a new theme
-  sheet by sheet. It draws at most two million pixels, and fewer when the graphics card is slow. White text lies on it, so its
-  brightness is capped (`CAP`), and soft shade lies under the copy. Reduced motion gets a still
-  picture; without WebGL 2 a CSS gradient shows.
+  slides at a third of the scroll and takes a new theme sheet by sheet. It does not follow the
+  pointer (owner's decision, 30 December 2026: it cost too much). It draws at most two million
+  pixels, and fewer when the graphics card is slow. White text lies on it, so its brightness is
+  capped (`CAP`), and soft shade lies under the copy. Reduced motion gets a still picture;
+  without WebGL 2 a CSS gradient shows.
 - Tiles (`src/tiles.js`): the film's confetti of calendar tiles, on one canvas that only runs
   while something is in the air. The download button, the gauge and the slop-o-meter throw them.
 - Liquid title: a copy of the text (`.slop-fill`), cut by a two-layer mask (a wave strip over a
@@ -92,6 +93,9 @@ moving pixel anywhere can mean a new frame for all of them. So:
   happens that is sixty frames a second, also on faster screens; at rest thirty while the title
   or the marquee is in sight, else twenty. New endless animations join with `data-ambient` or
   `joinAmbient`.
+- **The pointer adds no frames**: what it moves (the button, the widgets, a theme, a letter) is
+  handed to `lean`, which moves it on the wallpaper's thirty frames a second. New pointer
+  effects do the same.
 - **Shared panes** (`src/panes.js`): panes of the same glass that stand still next to each other
   share one `backdrop-filter`, cut to their outlines. One that moves by itself (a theme under the
   pointer, a step pouring in) gets its own back meanwhile.
@@ -114,6 +118,10 @@ Measured on 29 December 2026 against the page before, in headless Chrome 149 on 
 | at rest, install      | 83 → 20       | 308 → 80  |
 | scrolling             | 144 → 72      | 456 → 324 |
 | following the pointer | 150 → 58      | 533 → 333 |
+
+On 30 December 2026 the cloth stopped following the pointer and what still does moved onto the
+wallpaper's frames. While the pointer moves, at 2560 × 1440 @1x: 71 → 50 on the graphics card
+and 287 → 214 on the processor over the title, 106 → 64 and 308 → 196 over the widgets.
 
 Repaints at rest went from 180 a second to none, and the first load from 198 to 146 KB. The app
 pictures stay lossless: AVIF would save a tenth to a fifth and soften them.

@@ -409,7 +409,9 @@ const letters = (text) => {
     span.className = "ch";
     span.textContent = letter;
     span.addEventListener("pointerenter", () => {
-      if (!calm) span.classList.add("boing");
+      if (calm) return;
+      span.classList.add("boing");
+      lean(span);
     });
     span.addEventListener("animationend", () => span.classList.remove("boing"));
     word.append(span);
@@ -448,9 +450,12 @@ if (swatches) {
     swatch.addEventListener("pointerenter", () => {
       clearTimeout(timer);
       free(swatch, true);
+      lean(swatch);
     });
     swatch.addEventListener("pointerleave", () => {
-      timer = setTimeout(free, 250, swatch, false);
+      lean(swatch);
+      // Once it has shrunk back.
+      timer = setTimeout(free, 300, swatch, false);
     });
   }
 }
