@@ -12,9 +12,9 @@ does not cover any of these.
 
 ## Page
 
-- [ ] Wallpaper in Safari, Chrome and Firefox: the cloth drifts, slides with scroll, wobbles
-      after the pointer and changes colors with the theme; scrolling stays smooth and the fan
-      quiet on a laptop; no seams or banding.
+- [ ] Wallpaper in Safari, Chrome and Firefox: the cloth drifts, slides with scroll, stays
+      put when the pointer moves and changes colors with the theme; scrolling stays smooth and
+      the fan quiet on a laptop; no seams or banding.
 - [ ] Glass in Safari, Chrome and Firefox: widgets, chart panels, steps and menu are dark,
       see-through and rounded, with no square corners or flicker while tilting or dragging.
 - [ ] Other effects in the same browsers: liquid title (surface follows the gauge), jelly
