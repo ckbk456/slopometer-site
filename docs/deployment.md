@@ -20,6 +20,7 @@ Direct Upload). CI only validates.
 | 2026-12-29 | `d7b752c1-e227-45e2-a62c-8489cefa99d3` (`https://d7b752c1.slopometer-site.pages.dev`) | `c071623`   | 1.1.2       |
 | 2026-12-29 | `28a8c20e-99bd-466b-81b7-89e7bfd28234` (`https://28a8c20e.slopometer-site.pages.dev`) | `752f857`   | 1.1.2       |
 | 2026-12-30 | `94a3af0a-b0f3-4567-9dca-6c79b62118c1` (`https://94a3af0a.slopometer-site.pages.dev`) | `b63e61c`   | 1.1.2       |
+| 2027-01-01 | `7ba157cb-85df-4fe2-9e30-7a38a10552ec` (`https://7ba157cb.slopometer-site.pages.dev`) | `ac8fd5d`   | 1.1.3       |
 
 Verified after the first deployment: HTTPS on both URLs, page and assets load, unknown
 paths return 404, the `public/_headers` CSP and security headers are served, and the
@@ -61,6 +62,9 @@ headless Chrome on a Mac at desktop and phone sizes and with reduced motion: fon
 loaded, and that blocked script was again the only console error.
 The still wallpaper deployment, from `codex/still-cloth`, was verified the same way against
 `Slopometer-1.1.2.dmg`, at desktop and phone sizes, with the same result.
+The 1.1.3 deployment, from `codex/release-1-1-3`, was verified the same way against
+`Slopometer-1.1.3.dmg`, at desktop and phone sizes, with the same result. Reduced motion was not
+rechecked, because only the download link changed.
 
 ## Release gate
 
